@@ -1,0 +1,48 @@
+<main class="bg-gradient-to-br from-page-from via-page-via to-page-to">
+  <div class="min-h-screen flex items-center justify-center px-4 py-8 md:p-8">
+    <div class="grid items-center gap-x-10 gap-y-16 max-w-6xl w-full lg:grid-cols-2">
+      <div class="max-w-lg max-lg:mx-auto">
+        <h1 class="no-icon">
+          (;-;)
+        </h1>
+
+        <h2 class="text-4xl font-semibold text-white">
+          Ainda não temos uma logo
+        </h2>
+
+        <p class="mt-6 text-slate-200">
+          Nem um slogan... mas em breve isso será resolvido. Enquanto isso, você pode se cadastrar e começar a usar o sistema.
+        </p>
+
+        <div class="text-sm mt-12 text-slate-50">
+          <a href="#" class="text-white font-semibold underline ml-1">
+            Cadastre-se
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-border rounded-xl p-8 shadow-xl">
+        <h1 class="text-3xl mb-10 font-semibold text-slate-900 dark:text-slate-50">
+          Login
+        </h1>
+
+        <login-form-component
+          [isSubmittingLogin]="isSubmittingLogin()"
+          [loginErrorMessage]="loginErrorMessage()"
+          (loginRequested)="onLoginRequested($event)"
+        />
+
+        <div class="flex items-center gap-4 my-8">
+          <hr class="w-full border-slate-300 dark:border-neutral-700" />
+          <p class="text-sm text-slate-700 text-center dark:text-slate-300">ou</p>
+          <hr class="w-full border-slate-300 dark:border-neutral-700" />
+        </div>
+        
+        <a href="#" class="w-full flex items-center justify-center gap-2.5 py-2 px-3.5 text-sm rounded-md font-semibold text-slate-900 border border-slate-300 bg-white hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-50 dark:border-neutral-600 dark:bg-neutral-700 dark:hover:bg-neutral-600">
+          <img src="/assets/svgs/google-icon.svg" class="w-4 h-auto" />
+          Google
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
