@@ -1,30 +1,32 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
+import { map } from 'rxjs';
+import type { AuthSessionModel } from './models/auth-session.model';
 import type { LoginCredentialsModel } from './models/login-credentials.model';
+import { AuthSessionState } from '../../core/services/auth-session.state';
 import { AuthRepository } from '../../data/auth/auth.repository';
-import type { LoginRequestDTO } from '../../data/auth/dtos/login-request.dto';
-import type { LoginResponseDTO } from '../../data/auth/dtos/login-response.dto';
 
-/** Coordinates the application-level login flow between credentials and auth data access. */
+/**
+ * Coordinates authentication and initializes the application session after successful login.
+ * Delegates credential conversion and persistence to their respective dependencies.
+ */
 @Injectable()
 export class LoginHandler {
-  /**
-   * @param authRepository Repository used to perform the authentication request.
-   * @param clientDeviceService Provides the stable identifier sent with browser logins.
-   */
-  constructor(private readonly authRepository: AuthRepository) {}
+  constructor(
+    private readonly authRepository: AuthRepository,
+    private readonly authSessionState: AuthSessionState
+  ) {}
 
   /**
-   * Called by the login page to map credentials and browser identity to the API request DTO.
-   * @param credentials Email and password submitted by the form.
-   * @returns An observable that emits the login response.
+   * Converts credentials, authenticates the user, and stores the returned session metadata.
+   * The session is initialized before the successful result is returned to the presentation layer.
    */
-  authenticate(credentials: LoginCredentialsModel): Observable<LoginResponseDTO> {
-    const loginRequestDTO: LoginRequestDTO = {
-      email: credentials.email,
-      password: credentials.password,
-    };
-
-    return this.authRepository.login(loginRequestDTO);
+  authenticate(credentials: LoginCredentialsModel): Observable<AuthSessionModel> {
+    return this.authRepository.login(credentials).pipe(
+      map((session) => {
+        this.authSessionState.setSession(session);
+        return session;
+      })
+    );
   }
 }

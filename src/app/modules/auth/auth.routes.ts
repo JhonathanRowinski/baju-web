@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
-import { LoginPageComponent } from './pages/login/login.page';
 import { LoginHandler } from '../../application/auth/login.handler';
 import { AuthRepository } from '../../data/auth/auth.repository';
+import { LoginPageComponent } from './pages/login/login.page';
 
-/** Routes and route-scoped providers for the authentication feature. */
+/**
+ * Defines the routes and scoped providers for the authentication feature.
+ */
 export const AUTH_ROUTES: Routes = [
   {
     path: '',

@@ -1,23 +1,36 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { LoginRequestDTO } from './dtos/login-request.dto';
-import type { LoginResponseDTO } from './dtos/login-response.dto';
 import { AuthApiService } from './auth.api.service';
+import { AuthSessionModel } from '../../application/auth/models/auth-session.model';
+import { LoginCredentialsModel } from '../../application/auth/models/login-credentials.model';
 
-/** Provides the application with access to authentication data operations. */
+/**
+ * Provides authentication data operations to the application layer.
+ */
 @Injectable()
 export class AuthRepository {
-  /**
-   * @param authApiService HTTP service used to communicate with the auth API.
-   */
   constructor(private readonly authApiService: AuthApiService) {}
 
   /**
-   * Called by the login handler to forward the request DTO to the authentication API service.
-   * @param loginRequestDTO Credentials formatted for the API contract.
-   * @returns An observable that emits the API response.
+   * Sends the submitted credentials to the authentication API.
+   * Returns the expiration metadata required to initialize the local session.
    */
-  login(loginRequestDTO: LoginRequestDTO): Observable<LoginResponseDTO> {
-    return this.authApiService.login(loginRequestDTO);
+  login(request: LoginCredentialsModel): Observable<AuthSessionModel> {
+    return this.authApiService.login(request);
+  }
+
+  /**
+   * Requests token rotation through the authentication API.
+   * Returns the updated expiration metadata after successful rotation.
+   */
+  refresh(): Observable<AuthSessionModel> {
+    return this.authApiService.refresh();
+  }
+
+  /**
+   * Requests the revocation of the current authentication session.
+   */
+  logout(): Observable<void> {
+    return this.authApiService.logout();
   }
 }
