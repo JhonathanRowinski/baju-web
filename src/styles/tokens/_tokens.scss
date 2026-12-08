@@ -1,0 +1,131 @@
+// Breakpoints de largura
+$breakpoints: (
+  xs: 480px,
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  2xl: 1536px,
+);
+
+/// Emite as propriedades CSS no ponto de entrada global `styles.scss`.
+@mixin emit-custom-properties {
+  // Cores primitivas da marca, neutras e de apoio
+  :root {
+    --color-brand-graphite: #1f2328;
+    --color-brand-white: #fff;
+    --color-brand-blue: #3b82f6;
+    --color-brand-green: #22c55e;
+    --color-brand-gold: #f4c430;
+    --color-neutral-950: var(--color-brand-graphite);
+    --color-neutral-900: #2b3138;
+    --color-neutral-800: #323b44;
+    --color-neutral-700: #47515c;
+    --color-neutral-600: #6b7280;
+    --color-neutral-500: #9ca3af;
+    --color-neutral-400: #d1d5db;
+    --color-neutral-300: #e5e7eb;
+    --color-neutral-100: #f3f4f6;
+    --color-neutral-0: var(--color-brand-white);
+    --color-blue-800: #0057ff;
+    --color-blue-300: #93c5fd;
+    --color-green-800: #166534;
+    --color-gold-800: #854d0e;
+    --color-red-700: #b91c1c;
+    --color-red-500: #ef4444;
+    --color-red-300: #fca5a5;
+  }
+
+  // Famílias tipográficas, tamanhos, pesos e alturas de linha
+  :root {
+    --font-family-body: Inter, system-ui, sans-serif;
+    --font-family-brand: Montserrat, var(--font-family-body);
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-sm-plus: 0.9375rem;
+    --font-size-md: 1rem;
+    --font-size-md-plus: 1.0625rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 1.875rem;
+    --font-size-4xl: 2.25rem;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+  }
+
+  // Escala de espaçamento
+  :root {
+    --spacing-0: 0;
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-5: 20px;
+    --spacing-6: 24px;
+    --spacing-8: 32px;
+    --spacing-10: 40px;
+    --spacing-12: 48px;
+    --spacing-16: 64px;
+  }
+
+  // Dimensões de ícones, controles e avatares
+  :root {
+    --size-icon-sm: 16px;
+    --size-icon-md: 20px;
+    --size-icon-lg: 24px;
+    --size-icon-xl: 32px;
+    --size-control-sm: 36px;
+    --size-control-md: 44px;
+    --size-control-lg: 48px;
+    --size-avatar-sm: 32px;
+    --size-avatar-md: 40px;
+    --size-avatar-lg: 64px;
+  }
+
+  // Bordas e arredondamentos
+  :root {
+    --border-width: 1px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 24px;
+    --radius-full: 9999px;
+  }
+
+  // Sombras
+  :root {
+    --shadow-sm: 0 2px 6px rgb(0 0 0 / 5%);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 8%);
+    --shadow-lg: 0 9px 26px rgb(33 59 102 / 9%);
+    --shadow-dark: 0 9px 26px rgb(0 0 0 / 40%);
+  }
+
+  // Durações e curvas de transição
+  :root {
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --easing-default: ease-in-out;
+    --easing-enter: ease-out;
+    --easing-exit: ease-in;
+  }
+
+  // Ordem de empilhamento
+  :root {
+    --z-index-base: 0;
+    --z-index-dropdown: 100;
+    --z-index-sticky: 200;
+    --z-index-overlay: 300;
+    --z-index-modal: 400;
+    --z-index-popover: 500;
+    --z-index-tooltip: 600;
+    --z-index-toast: 700;
+  }
+}

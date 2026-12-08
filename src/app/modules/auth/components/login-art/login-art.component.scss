@@ -1,0 +1,211 @@
+@use 'styles/index' as ds;
+
+:host {
+  display: grid;
+  --art-center: #292f37;
+  --art-edge: #15191e;
+  --art-blue: var(--color-brand-blue);
+  --art-blue-light: #60a5fa;
+  --art-white: var(--color-neutral-100);
+  --art-ambient-mid: #cbd5e1;
+  --ambient-opacity: 0.16;
+  --tone-start: 3150ms;
+  --tone-duration: 550ms;
+  --lockup-start: 3350ms;
+  --lockup-duration: 750ms;
+  --intro-end: calc(var(--lockup-start) + var(--lockup-duration));
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--art-center), var(--art-edge)),
+    var(--color-brand-graphite);
+}
+
+.art-atmosphere,
+.brand-scene {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.ambient-wash {
+  opacity: var(--ambient-opacity);
+}
+.filaments {
+  animation: drift-filaments 20s linear infinite;
+}
+
+.lamp-wire {
+  opacity: 0;
+}
+.lamp-shade {
+  fill: var(--color-brand-graphite);
+  stroke: var(--color-neutral-700);
+}
+
+.lamp-check,
+.lamp-stem,
+.lamp-base {
+  stroke: var(--art-white);
+  stroke-dasharray: 1;
+}
+
+.brand-name {
+  fill: var(--art-white);
+}
+
+// Mantém as declarações no nível raiz para o Angular vincular os nomes aos keyframes encapsulados.
+.art .ambient-wash {
+  animation: reveal-ambient var(--tone-duration) var(--tone-start) ease both;
+}
+.art .lamp {
+  animation: shift-lamp var(--lockup-duration) var(--lockup-start) ease both;
+}
+.art .lamp-head {
+  animation: lower-shade 1350ms 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.art .lamp-wire {
+  animation: fade-wire 550ms 2420ms ease both;
+}
+.art .lamp-shade {
+  animation: shade-tone var(--tone-duration) var(--tone-start) ease both;
+}
+.art .lamp-check {
+  animation:
+    draw-lamp 820ms 1650ms linear both,
+    check-tone var(--tone-duration) var(--tone-start) ease both;
+}
+.art .lamp-stem {
+  animation: draw-lamp 320ms var(--lockup-start) ease-out both;
+}
+.art .lamp-base {
+  animation: draw-lamp 360ms 3500ms ease-out both;
+}
+.art .lamp-light {
+  animation: switch-on 650ms 2500ms ease both;
+}
+.art .lamp-light-pulse {
+  animation: breathe-light 6s var(--intro-end) ease-in-out infinite;
+}
+.art .brand-name {
+  animation: reveal-name var(--lockup-duration) var(--lockup-start) ease both;
+}
+
+@include ds.down(lg) {
+  .brand-scene {
+    display: none;
+  }
+  .art .ambient-wash {
+    animation: none;
+  }
+}
+
+@include ds.reduced-motion {
+  .art .ambient-wash {
+    opacity: var(--ambient-opacity);
+  }
+  .art .intro,
+  .filaments {
+    animation: none;
+  }
+}
+
+@keyframes drift-filaments {
+  to {
+    transform: translateX(640px);
+  }
+}
+
+@keyframes lower-shade {
+  from {
+    transform: translateY(-330px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+
+@keyframes draw-lamp {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-wire {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes switch-on {
+  0% {
+    opacity: 0;
+  }
+  44% {
+    opacity: 0.9;
+  }
+  62% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes shade-tone {
+  from {
+    fill: var(--art-white);
+    stroke: var(--art-white);
+  }
+}
+
+@keyframes check-tone {
+  from {
+    stroke: var(--art-blue);
+  }
+}
+
+@keyframes reveal-ambient {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shift-lamp {
+  from {
+    transform: translateX(101.75px);
+  }
+}
+
+@keyframes reveal-name {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes breathe-light {
+  50% {
+    opacity: 0.86;
+  }
+}

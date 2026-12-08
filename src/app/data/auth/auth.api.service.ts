@@ -7,21 +7,25 @@ import { environment } from '../../../environments/environment';
 import { AuthSessionResponseDTO } from './dtos/auth-session-response.dto';
 
 /**
- * Sends authentication requests to the backend and receives session metadata.
- * Authentication tokens are exchanged exclusively through HttpOnly cookies.
+ * Comunica-se com os endpoints de autenticação da API.
+ *
+ * O navegador envia os cookies `HttpOnly` nas requisições. A resposta de login e renovação
+ * expõe os horários de expiração ao frontend.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AuthApiService {
-  /** Base URL shared by the authentication endpoints. */
+  /** Prefixo dos endpoints de autenticação, derivado da configuração do ambiente. */
   private readonly endpoint = `${environment.apiBaseUrl}/auth`;
 
   constructor(private readonly httpClient: HttpClient) {}
 
   /**
-   * Authenticates the submitted credentials and receives the session expiration dates.
-   * The backend stores the access and refresh tokens in HttpOnly cookies.
+   * Envia as credenciais ao endpoint de login. Cabe ao backend gravar os cookies da sessão.
+   *
+   * @param request - Corpo da requisição no formato aceito pela API.
+   * @returns Observable dos horários de expiração retornados pelo backend.
    */
   login(request: LoginRequestDTO): Observable<AuthSessionResponseDTO> {
     return this.httpClient.post<AuthSessionResponseDTO>(`${this.endpoint}/login`, request, {
@@ -30,8 +34,9 @@ export class AuthApiService {
   }
 
   /**
-   * Requests token rotation using the refresh token stored in the browser cookie.
-   * The returned expiration dates replace the previous local session metadata.
+   * Solicita a renovação da sessão com as credenciais enviadas pelo navegador.
+   *
+   * @returns Observable dos novos prazos de expiração usados para atualizar a sessão.
    */
   refresh(): Observable<AuthSessionResponseDTO> {
     return this.httpClient.post<AuthSessionResponseDTO>(
@@ -42,8 +47,9 @@ export class AuthApiService {
   }
 
   /**
-   * Requests revocation of the current authenticated session.
-   * The backend is responsible for invalidating the session and deleting its cookies.
+   * Solicita ao backend a revogação da sessão e a remoção dos cookies de autenticação.
+   *
+   * @returns Observable que conclui quando a API responde ao pedido de logout.
    */
   logout(): Observable<void> {
     return this.httpClient.post<void>(

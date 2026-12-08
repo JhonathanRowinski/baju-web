@@ -1,34 +1,39 @@
 
 import { Injectable, signal } from '@angular/core';
-import { AuthSessionModel } from '../../application/auth/models/auth-session.model';
+import type { AuthSessionModel } from '../models/auth-session.model';
 
 /**
- * Maintains authentication session metadata in memory and localStorage.
- * Its expiration checks determine when the authentication interceptor must rotate tokens.
+ * Mantém os metadados de expiração da sessão em memória e no `localStorage`.
+ *
+ * O guard usa a validade do refresh token para liberar rotas. O interceptor usa os dois
+ * prazos para decidir se encaminha a requisição, renova a sessão ou redireciona para o login.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AuthSessionState {
-  /** Key used to persist authentication metadata in localStorage. */
+  /** Chave de armazenamento local dos metadados de expiração. */
   private static readonly STORAGE_KEY = 'auth_session';
 
-  /** Current authentication metadata, restored from localStorage when the service is initialized. */
+  /** Signal interno iniciado com os dados lidos do `localStorage`. */
   private readonly session = signal<AuthSessionModel | null>(this.loadSession());
 
-  /** Read-only access to the current authentication session. */
+  /** Signal de leitura exposto aos consumidores do estado da sessão. */
   readonly currentSession = this.session.asReadonly();
 
   /**
-   * Indicates whether valid session metadata is available in the browser.
+   * Verifica a presença dos metadados da sessão.
+   *
+   * @returns `true` quando há metadados em memória, independentemente da expiração.
    */
   hasSession(): boolean {
     return this.session() !== null;
   }
 
   /**
-   * Checks whether the access token has reached its expiration timestamp.
-   * Returns true when the session is missing or the stored date is invalid.
+   * Verifica se o access token ainda pode ser usado, com base no horário armazenado.
+   *
+   * @returns `true` quando a sessão está ausente, o horário é inválido ou a expiração foi atingida.
    */
   isAccessTokenExpired(): boolean {
     const session = this.session();
@@ -43,8 +48,9 @@ export class AuthSessionState {
   }
 
   /**
-   * Checks whether the refresh token has reached its expiration timestamp.
-   * Returns true when the session is missing or the stored date is invalid.
+   * Verifica se o prazo do refresh token permite renovar a sessão.
+   *
+   * @returns `true` quando a sessão está ausente, o horário é inválido ou a expiração foi atingida.
    */
   isRefreshTokenExpired(): boolean {
     const session = this.session();
@@ -59,8 +65,9 @@ export class AuthSessionState {
   }
 
   /**
-   * Updates the in-memory session and persists its expiration metadata.
-   * Called after successful login or refresh operations.
+   * Atualiza o signal e grava as datas de expiração no `localStorage` após login ou renovação.
+   *
+   * @param session - Metadados mais recentes retornados pela API.
    */
   setSession(session: AuthSessionModel): void {
     this.session.set(session);
@@ -72,8 +79,8 @@ export class AuthSessionState {
   }
 
   /**
-   * Clears the in-memory session and removes its persisted metadata.
-   * Called when authentication is explicitly terminated or can no longer be renewed.
+   * Limpa os metadados em memória e no `localStorage`. O guard e o interceptor usam essa
+   * operação quando a sessão local deixa de ser utilizável.
    */
   clearSession(): void {
     this.session.set(null);
@@ -81,8 +88,11 @@ export class AuthSessionState {
   }
 
   /**
-   * Restores authentication metadata from localStorage during service initialization.
-   * Invalid or incomplete data is discarded before it can be used by the interceptor.
+   * Restaura os metadados do `localStorage` na inicialização do serviço.
+   *
+   * Descarta o registro quando o conteúdo não pode ser lido ou as datas não são válidas.
+   *
+   * @returns Metadados recuperados ou `null` quando não há dados utilizáveis.
    */
   private loadSession(): AuthSessionModel | null {
     const storedSession = localStorage.getItem(AuthSessionState.STORAGE_KEY);

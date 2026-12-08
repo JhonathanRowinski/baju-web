@@ -1,0 +1,36 @@
+/// Configura direção, alinhamento, distribuição e quebra de itens em um contêiner flexível.
+///
+/// @param {String} $direction - Direção do eixo principal.
+/// @param {String} $align - Alinhamento dos itens no eixo transversal.
+/// @param {String} $justify - Distribuição dos itens no eixo principal.
+/// @param {Number | String} $gap - Espaçamento entre os itens.
+/// @param {String} $wrap - Comportamento de quebra de linha dos itens.
+@mixin flex($direction: row, $align: stretch, $justify: flex-start, $gap: 0, $wrap: nowrap) {
+  display: flex;
+  flex-direction: $direction;
+  align-items: $align;
+  justify-content: $justify;
+  gap: $gap;
+  flex-wrap: $wrap;
+}
+
+/// Define as colunas, os espaçamentos e o alinhamento dos itens de uma grade.
+///
+/// @param {Number | String | List} $columns - Definição das colunas da grade.
+/// @param {Number | String} $gap - Espaçamento entre linhas e colunas.
+/// @param {String} $align - Alinhamento dos itens no eixo de bloco.
+/// @param {String} $justify - Alinhamento dos itens no eixo de texto.
+@mixin grid($columns: 1fr, $gap: 0, $align: stretch, $justify: stretch) {
+  display: grid;
+  grid-template-columns: $columns;
+  gap: $gap;
+  align-items: $align;
+  justify-items: $justify;
+}
+
+/// Centraliza os filhos nos dois eixos usando `flex`.
+///
+/// @param {Number | String} $gap - Espaçamento entre os filhos.
+@mixin flex-center($gap: 0) {
+  @include flex($align: center, $justify: center, $gap: $gap);
+}

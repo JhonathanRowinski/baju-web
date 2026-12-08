@@ -1,8 +1,7 @@
-/** Request body expected by the backend login endpoint. */
+/**
+ * Representa o corpo enviado ao endpoint de login, conforme o contrato da API.
+ */
 export interface LoginRequestDTO {
-  /** User email sent to the authentication endpoint. */
   email: string;
-
-  /** User password sent to the authentication endpoint. */
   password: string;
 }

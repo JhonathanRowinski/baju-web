@@ -13,17 +13,24 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-import type { AuthSessionModel } from '../../application/auth/models/auth-session.model';
+import type { AuthSessionModel } from '../models/auth-session.model';
 import { AuthApiService } from '../../data/auth/auth.api.service';
 import { environment } from '../../../environments/environment';
 import { AuthSessionState } from '../services/auth-session.state';
 
-/** Shared refresh operation used by concurrent requests in the current application instance. */
+/** Renovação compartilhada pelas requisições concorrentes desta instância da aplicação. */
 let refreshInFlight$: Observable<AuthSessionModel> | null = null;
 
 /**
- * Checks token expiration before sending API requests and coordinates refresh operations.
- * Login and refresh endpoints bypass expiration checks to prevent recursive interception.
+ * Encaminha requisições da API com credenciais e coordena a renovação do access token expirado.
+ *
+ * As requisições de login e renovação seguem direto para o próximo interceptor, o que evita
+ * recursão. Quando a renovação falha ou o refresh token está expirado, limpa a sessão
+ * local e navega para `/login`.
+ *
+ * @param request - Requisição HTTP recebida pelo interceptor.
+ * @param next - Próximo interceptor ou transporte HTTP.
+ * @returns Observable da requisição encaminhada ou da falha de autenticação.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authSessionState = inject(AuthSessionState);
@@ -36,7 +43,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
 
-  /** Ensures authentication cookies are included in the outgoing API request. */
+  /** Solicita ao navegador o envio das credenciais, incluindo os cookies de autenticação. */
   const authenticatedRequest = request.clone({ withCredentials: true });
 
   if (isAuthenticationEndpoint(request.url, 'login', 'refresh')) {
@@ -78,8 +85,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 };
 
 /**
- * Identifies authentication endpoints that must bypass the expiration check.
- * Only exact endpoint paths and their query-string variants are excluded.
+ * Identifica os endpoints de autenticação que podem seguir sem checagem de expiração.
+ *
+ * @param url - URL recebida pelo interceptor. A comparação ignora a consulta e a barra final.
+ * @param endpoints - Nomes dos endpoints comparados sob o prefixo de autenticação da API.
+ * @returns `true` quando o caminho corresponde a um dos endpoints informados.
  */
 function isAuthenticationEndpoint(
   url: string,

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="195 134 250 250" role="img" aria-label="Baju — símbolo (light)">
+<title>Baju — símbolo (light)</title>
+<defs><linearGradient id="beam" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#60A5FA" stop-opacity=".8"/><stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/></linearGradient></defs>
+<path d="M254 226 H386 L435 326 H205 Z" fill="url(#beam)"/>
+<path d="M258 228 H382" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+<path d="M284 164 H356 L392 224 H248 Z" fill="#1F2328"/>
+<g fill="none" stroke="#1F2328" stroke-linecap="round" stroke-linejoin="round">
+<path d="M238 270 L284 314 L342 230" stroke-width="17"/>
+<path d="M284 314 V346" stroke-width="11"/>
+<path d="M262 348 H306" stroke-width="11"/>
+</g>
+</svg>

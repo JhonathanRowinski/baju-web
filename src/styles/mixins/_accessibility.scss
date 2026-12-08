@@ -1,0 +1,22 @@
+/// Aplica o contorno quando o navegador identifica foco visível, como na navegação por teclado.
+///
+/// @param {Color | String} $color - Cor do contorno. Por padrão, usa o token de foco do tema.
+@mixin focus-visible($color: var(--color-focus)) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 2px;
+  }
+}
+
+/// Mantém o texto na árvore de acessibilidade e o retira do layout visual.
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

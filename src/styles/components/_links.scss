@@ -1,0 +1,14 @@
+@use '../index' as ds;
+
+.ds-link {
+  @include ds.link;
+  @include ds.focus-visible;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &[aria-disabled='true'] {
+    text-decoration: none;
+  }
+}

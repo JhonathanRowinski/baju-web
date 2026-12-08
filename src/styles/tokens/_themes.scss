@@ -1,0 +1,55 @@
+// Tokens semânticos do tema claro, aplicado por padrão e em contextos explícitos.
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: var(--color-neutral-100);
+  --color-surface: var(--color-neutral-0);
+  --color-text-primary: var(--color-neutral-950);
+  --color-text-secondary: var(--color-neutral-700);
+  --color-text-muted: var(--color-neutral-600);
+  --color-text-link: var(--color-blue-800);
+  --color-border: var(--color-neutral-400);
+  --color-button: var(--color-neutral-950);
+  --color-button-text: var(--color-neutral-0);
+  --color-button-accent: var(--color-blue-800);
+  --color-button-accent-text: var(--color-neutral-0);
+  --color-input: var(--color-surface);
+  --color-focus: var(--color-blue-800);
+  --color-success: var(--color-green-800);
+  --color-warning: var(--color-gold-800);
+  --color-error: var(--color-red-700);
+  --color-disabled-background: var(--color-neutral-400);
+  --color-disabled-text: var(--color-neutral-600);
+  --color-disabled-border: var(--color-neutral-300);
+  --color-input-disabled-background: var(--color-neutral-300);
+  --color-input-disabled-text: var(--color-neutral-700);
+  --shadow-surface: var(--shadow-sm);
+}
+
+// Tokens semânticos do tema escuro. A classe `.dark` é aceita na ausência de `data-theme`.
+[data-theme='dark'],
+.dark:not([data-theme]) {
+  color-scheme: dark;
+  --color-background: var(--color-neutral-950);
+  --color-surface: var(--color-neutral-900);
+  --color-text-primary: var(--color-neutral-0);
+  --color-text-secondary: var(--color-neutral-400);
+  --color-text-muted: var(--color-neutral-500);
+  --color-text-link: var(--color-blue-300);
+  --color-border: var(--color-neutral-600);
+  --color-button: var(--color-neutral-100);
+  --color-button-text: var(--color-neutral-950);
+  --color-button-accent: var(--color-blue-300);
+  --color-button-accent-text: var(--color-neutral-950);
+  --color-input: var(--color-neutral-800);
+  --color-focus: var(--color-blue-300);
+  --color-success: var(--color-brand-green);
+  --color-warning: var(--color-brand-gold);
+  --color-error: var(--color-red-300);
+  --color-disabled-background: var(--color-neutral-800);
+  --color-disabled-text: var(--color-neutral-500);
+  --color-disabled-border: var(--color-neutral-700);
+  --color-input-disabled-background: var(--color-neutral-800);
+  --color-input-disabled-text: var(--color-neutral-400);
+  --shadow-surface: var(--shadow-dark);
+}

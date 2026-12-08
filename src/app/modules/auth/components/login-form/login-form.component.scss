@@ -1,0 +1,21 @@
+@use 'styles/index' as ds;
+
+.login-form {
+  @include ds.grid($gap: var(--spacing-3));
+}
+
+.login-status {
+  @include ds.visually-hidden;
+}
+
+.password-recovery {
+  margin-block-start: var(--spacing-1);
+  text-align: end;
+}
+
+.login-error {
+  @include ds.caption(var(--color-error));
+  margin: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}

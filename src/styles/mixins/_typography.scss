@@ -1,0 +1,51 @@
+/// Aplica a tipografia com valores padrão do Design System.
+///
+/// @param {Number | String} $size - Tamanho do texto.
+/// @param {Number | String} $weight - Peso tipográfico.
+/// @param {Color | String} $color - Cor do texto.
+/// @param {Number | String} $line-height - Altura da linha.
+/// @param {String | List} $family - Família tipográfica e alternativas.
+@mixin text(
+  $size: var(--font-size-md),
+  $weight: var(--font-weight-regular),
+  $color: var(--color-text-primary),
+  $line-height: var(--line-height-normal),
+  $family: var(--font-family-body)
+) {
+  font-family: $family;
+  font-size: $size;
+  font-weight: $weight;
+  color: $color;
+  line-height: $line-height;
+}
+
+/// Aplica o estilo de título grande com a família da marca por padrão.
+///
+/// @param {String | List} $family - Família tipográfica e alternativas.
+@mixin heading-lg($family: var(--font-family-brand)) {
+  @include text(
+    var(--font-size-3xl),
+    var(--font-weight-bold),
+    $family: $family,
+    $line-height: var(--line-height-tight)
+  );
+}
+
+/// Aplica o estilo do texto de apoio apresentado abaixo de um título.
+@mixin subtitle {
+  @include text(var(--font-size-md-plus), $color: var(--color-text-secondary));
+}
+
+/// Aplica a tipografia compacta de apoio.
+///
+/// @param {Color | String} $color - Cor do texto. Por padrão, usa a cor secundária do tema.
+@mixin caption($color: var(--color-text-secondary)) {
+  @include text(var(--font-size-sm), $color: $color);
+}
+
+/// Aplica a tipografia e a cor semântica de links.
+///
+/// @param {Number | String} $weight - Peso tipográfico. Por padrão, usa o peso médio.
+@mixin link($weight: var(--font-weight-medium)) {
+  @include text(var(--font-size-sm), $weight, var(--color-text-link));
+}

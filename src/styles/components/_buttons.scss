@@ -1,0 +1,61 @@
+@use '../index' as ds;
+
+.ds-button {
+  @include ds.flex-center(var(--spacing-3));
+  @include ds.text(var(--font-size-md), var(--font-weight-semibold), var(--color-button-text));
+  @include ds.focus-visible;
+  min-block-size: var(--size-control-md);
+  padding: var(--spacing-2) var(--spacing-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-button);
+  cursor: pointer;
+  transition: filter var(--duration-fast) var(--easing-default);
+
+  @include ds.hover-capable {
+    &:enabled:hover {
+      filter: brightness(0.94);
+    }
+  }
+
+  &:enabled:active {
+    filter: brightness(0.88);
+  }
+
+  &[aria-busy='true']:enabled {
+    cursor: progress;
+  }
+}
+
+.ds-button--compact {
+  min-block-size: var(--size-control-sm);
+  padding-block: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+
+.ds-button--accent {
+  background: var(--color-button-accent);
+  color: var(--color-button-accent-text);
+}
+
+.ds-button--outline,
+.ds-button--outline.ds-button--preview:disabled {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.ds-button:disabled {
+  background: var(--color-disabled-background);
+  color: var(--color-disabled-text);
+  border-color: var(--color-disabled-border);
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: none;
+  transition: none;
+}
+
+// Mantém a aparência outline e o cursor de interação das opções indisponíveis.
+.ds-button--outline.ds-button--preview:disabled {
+  cursor: pointer;
+}

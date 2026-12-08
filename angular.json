@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "project": {
+    "baju-web": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -29,7 +29,8 @@
                 "output": "/assets"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.scss"],
+            "stylePreprocessorOptions": { "includePaths": ["src"] }
           },
           "configurations": {
             "production": {
@@ -65,10 +66,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "project:build:production"
+              "buildTarget": "baju-web:build:production"
             },
             "development": {
-              "buildTarget": "project:build:development",
+              "buildTarget": "baju-web:build:development",
               "proxyConfig": "proxy.config.dev.json"
             }
           },

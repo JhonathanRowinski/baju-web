@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
-import { LoginHandler } from '../../application/auth/login.handler';
+import { LoginHandler } from './handlers/login.handler';
 import { AuthRepository } from '../../data/auth/auth.repository';
 import { LoginPageComponent } from './pages/login/login.page';
 
 /**
- * Defines the routes and scoped providers for the authentication feature.
+ * Declara a rota do formulário e os providers `LoginHandler` e `AuthRepository` no seu escopo.
+ *
+ * O roteamento da aplicação carrega essa configuração ao acessar `/login`.
  */
 export const AUTH_ROUTES: Routes = [
   {

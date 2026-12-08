@@ -1,112 +1,48 @@
-<form
-  class="flex flex-col gap-5"
-  [formGroup]="loginForm"
-  (ngSubmit)="submitForm()"
-  [attr.aria-busy]="isSubmittingLogin"
->
-  @let emailError = getValidationMessage('email');
+<form class="login-form" [formGroup]="loginForm" (ngSubmit)="submitForm()">
+  <app-input
+    type="email"
+    inputId="email"
+    label="E-mail"
+    hideLabel
+    compact
+    icon="mail"
+    placeholder="Seu e-mail"
+    autocomplete="email"
+    isRequired
+    formControlName="email"
+    [error]="getValidationMessage('email')"
+  />
+
   <div>
-    <label
-      for="email"
-      class="mb-2 inline-block text-sm font-medium text-slate-900 dark:text-slate-50"
-    >
-      Email
-    </label>
-    <input
-      id="email"
-      type="email"
-      name="email"
-      formControlName="email"
-      placeholder="nome@email.com"
-      autocomplete="email"
-      [attr.aria-invalid]="!!emailError"
-      [attr.aria-describedby]="emailError ? 'email-error' : null"
-      class="w-full rounded-md bg-white px-3 py-2.5 text-sm text-slate-900 outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 aria-invalid:outline-red-600 dark:bg-neutral-700 dark:text-slate-50 dark:outline-neutral-600 dark:aria-invalid:outline-red-400"
+    <app-input
+      type="password"
+      inputId="password"
+      label="Senha"
+      hideLabel
+      compact
+      icon="lock"
+      placeholder="Sua senha"
+      autocomplete="current-password"
+      isRequired
+      formControlName="password"
+      [error]="getValidationMessage('password')"
     />
-    @if (emailError) {
-      <p id="email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
-        {{ emailError }}
-      </p>
-    }
-  </div>
-
-  @let passwordError = getValidationMessage('password');
-  <div>
-    <label
-      for="password"
-      class="mb-2 inline-block text-sm font-medium text-slate-900 dark:text-slate-50"
-    >
-      Senha
-    </label>
-
-    <div class="relative">
-      <input
-        id="password"
-        [type]="isPasswordVisible() ? 'text' : 'password'"
-        name="password"
-        formControlName="password"
-        placeholder="••••••••"
-        autocomplete="current-password"
-        [attr.aria-invalid]="!!passwordError"
-        [attr.aria-describedby]="passwordError ? 'password-error' : null"
-        class="w-full rounded-md bg-white px-3 py-2.5 pr-10 text-sm text-slate-900 outline-1 -outline-offset-1 outline-slate-300 focus:outline-2 focus:-outline-offset-2 focus:outline-blue-600 aria-invalid:outline-red-600 dark:bg-neutral-700 dark:text-slate-50 dark:outline-neutral-600 dark:aria-invalid:outline-red-400"
-      />
-      <button
-        type="button"
-        (click)="togglePasswordVisibility()"
-        [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
-        [attr.aria-pressed]="isPasswordVisible()"
-        class="absolute inset-y-0 right-2 flex cursor-pointer items-center rounded p-1 text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-slate-300"
-      >
-        <span aria-hidden="true" class="material-symbols-outlined text-xl leading-none">
-          {{ isPasswordVisible() ? 'visibility' : 'visibility_off' }}
-        </span>
-      </button>
+    <div class="password-recovery">
+      <span class="ds-link" role="link" aria-disabled="true">Esqueceu sua senha?</span>
     </div>
-    @if (passwordError) {
-      <p id="password-error" class="mt-1 text-sm text-red-600 dark:text-red-400">
-        {{ passwordError }}
-      </p>
-    }
   </div>
 
-  <div class="flex">
-    <a
-      href="#"
-      class="ml-auto rounded text-sm font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-500"
-    >
-      Esqueci minha senha
-    </a>
-  </div>
+  @if (loginErrorMessage) {
+    <p class="login-error" role="alert">{{ loginErrorMessage }}</p>
+  }
 
-  <div class="space-y-2">
-    <button
-      type="submit"
-      [disabled]="loginForm.invalid || isSubmittingLogin"
-      [class.cursor-pointer]="loginForm.valid && !isSubmittingLogin"
-      [class.cursor-not-allowed]="loginForm.invalid && !isSubmittingLogin"
-      [class.cursor-wait]="isSubmittingLogin"
-      class="flex w-full items-center justify-center gap-2 rounded-md border border-blue-600 bg-blue-600 px-3.5 py-2 text-sm font-semibold tracking-wide text-white transition-all hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-70"
-    >
-  @if (isSubmittingLogin) {
-        <span aria-hidden="true" class="material-symbols-outlined animate-spin text-base leading-none">
-          progress_activity
-        </span>
-        <span>Entrando...</span>
-      } @else {
-        Login
-      }
-    </button>
-
-    @if (loginErrorMessage) {
-      <p
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-        class="text-sm text-red-600 dark:text-red-400"
-      >
-        {{ loginErrorMessage }}
-      </p>
-    }
-  </div>
+  <button
+    type="submit"
+    class="ds-button ds-button--compact ds-button--accent"
+    [disabled]="loginForm.invalid || isSubmittingLogin"
+    [attr.aria-busy]="isSubmittingLogin"
+  >
+    {{ isSubmittingLogin ? 'Entrando…' : 'Entrar' }}
+  </button>
+  <span class="login-status" role="status">{{ isSubmittingLogin ? 'Entrando…' : '' }}</span>
 </form>

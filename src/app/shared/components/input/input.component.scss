@@ -1,0 +1,66 @@
+@use 'styles/index' as ds;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.input-label {
+  @include ds.caption(var(--color-text-primary));
+  display: block;
+  margin-block-end: var(--spacing-1);
+}
+
+.input-label--hidden {
+  @include ds.visually-hidden;
+}
+
+.input-control {
+  position: relative;
+}
+
+.ds-input.has-icon {
+  padding-inline-start: var(--spacing-10);
+}
+
+.ds-input.has-toggle {
+  padding-inline-end: var(--size-control-md);
+}
+
+.input-icon {
+  position: absolute;
+  inset-inline-start: var(--spacing-3);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.input-icon,
+.password-toggle {
+  color: var(--color-text-secondary);
+}
+
+.password-toggle {
+  @include ds.flex-center;
+  @include ds.focus-visible;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--size-control-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--color-input-disabled-text);
+    cursor: not-allowed;
+  }
+}
+
+.input-error {
+  @include ds.caption(var(--color-error));
+  margin-block-start: var(--spacing-1);
+  overflow-wrap: anywhere;
+}

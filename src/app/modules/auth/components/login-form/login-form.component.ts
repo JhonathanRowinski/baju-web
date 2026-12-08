@@ -1,46 +1,51 @@
-import { Component, Input, output, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import type { LoginCredentialsModel } from '../../../../application/auth/models/login-credentials.model';
-import { createLoginForm } from '../../forms/login-form';
+import { Component, Input, output } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import type { LoginCredentialsModel } from '../../models/login-credentials.model';
+import { InputComponent } from '../../../../shared/components/input/input.component';
+import { emailValidator } from '../../../../shared/validators/email.validator';
 
 /**
- * Presents the login fields, validates their values, and emits valid credentials.
- * Request state and API errors are provided by the hosting login page.
+ * Apresenta os campos do login e emite as credenciais aprovadas pela validação local.
+ *
+ * A página de login fornece o status da requisição e a mensagem de erro da API.
  */
 @Component({
   selector: 'login-form-component',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, InputComponent],
   templateUrl: './login-form.component.html',
   styleUrl: './login-form.component.scss',
 })
 export class LoginFormComponent {
-  /** Whether a login request is currently being processed by the hosting page. */
+  /** Indica se a requisição está em andamento e impede um novo envio nesse intervalo. */
   @Input()
   public isSubmittingLogin = false;
 
-  /** General request error to display below the submit button, if one exists. */
+  /** Mensagem de falha de autenticação exibida acima do botão Entrar. */
   @Input()
   public loginErrorMessage: string | null = null;
 
-  /** Emits the entered credentials after the form passes local validation. */
+  /** Emite as credenciais válidas para a página iniciar a autenticação. */
   public readonly loginRequested = output<LoginCredentialsModel>();
 
-  /** Reactive form group containing the email and password controls. */
-  public readonly loginForm = createLoginForm();
+  /** Grupo de Reactive Forms que concentra os valores e as regras dos campos. */
+  public readonly loginForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, emailValidator],
+    }),
 
-  /** Controls whether the password input is displayed as plain text. */
-  public readonly isPasswordVisible = signal(false);
-
-  /** Called by the password visibility button to switch between masked and plain-text input. */
-  public togglePasswordVisibility(): void {
-    this.isPasswordVisible.update((isVisible) => !isVisible);
-  }
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(8)],
+    }),
+  });
 
   /**
-   * Used by the template to display validation feedback for a touched email or password field.
-   * @param field The login field to inspect.
-   * @returns Its validation message, or `null` when no message should be displayed.
+   * Seleciona a mensagem de validação individual após o campo ser marcado como `touched`.
+   *
+   * @param field - Campo do formulário cujo estado será consultado.
+   * @returns Mensagem correspondente ao erro ou `null` quando não há mensagem a exibir.
    */
   public getValidationMessage(field: 'email' | 'password'): string | null {
     const control = this.loginForm.controls[field];
@@ -65,8 +70,10 @@ export class LoginFormComponent {
   }
 
   /**
-   * Called by the form's `ngSubmit` event when the user clicks Login or presses Enter.
-   * Reveals validation errors or emits valid credentials to the login page.
+   * Processa o envio do formulário quando a página está disponível para autenticar.
+   *
+   * Se o grupo estiver inválido, marca todos os controles como `touched` para exibir os erros. Se for
+   * válido, emite as credenciais para a página de login.
    */
   public submitForm(): void {
     if (this.isSubmittingLogin) {

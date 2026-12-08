@@ -1,13 +1,13 @@
 /**
- * Contains the expiration metadata of the authenticated session.
+ * Representa o corpo retornado pela API no login e na renovação.
  *
- * Received after login or refresh and stored in memory by AuthSessionState.
- * Authentication tokens remain exclusively in HttpOnly cookies.
+ * A resposta contém os horários de expiração. Os tokens são enviados separadamente
+ * em cookies `HttpOnly`.
  */
 export interface AuthSessionResponseDTO {
-  /** UTC expiration date of the access token. */
+  /** Horário de expiração do access token em UTC, usado para decidir quando renovar a sessão. */
   accessTokenExpiresAtUtc: string;
 
-  /** UTC expiration date of the refresh token. */
+  /** Horário de expiração do refresh token em UTC, usado para verificar se a renovação é possível. */
   refreshTokenExpiresAtUtc: string;
 }

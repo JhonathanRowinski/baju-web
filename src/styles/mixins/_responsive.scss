@@ -1,0 +1,63 @@
+@use 'sass:map';
+@use '../tokens/tokens';
+
+@function -width($name) {
+  @if not map.has-key(tokens.$breakpoints, $name) {
+    @error 'Unknown breakpoint: #{$name}.';
+  }
+  @return map.get(tokens.$breakpoints, $name);
+}
+
+/// Aplica o conteúdo a partir da largura do breakpoint, incluindo o limite.
+///
+/// @param {String} $breakpoint - Nome do breakpoint no mapa global.
+@mixin up($breakpoint) {
+  @media (width >= -width($breakpoint)) {
+    @content;
+  }
+}
+
+/// Aplica o conteúdo abaixo da largura do breakpoint, excluindo o limite.
+///
+/// @param {String} $breakpoint - Nome do breakpoint no mapa global.
+@mixin down($breakpoint) {
+  @media (width < -width($breakpoint)) {
+    @content;
+  }
+}
+
+/// Aplica o conteúdo em um intervalo que inclui o limite inferior e exclui o superior.
+///
+/// @param {String} $min - Nome do breakpoint inferior.
+/// @param {String} $max - Nome do breakpoint superior, que deve ser maior que `$min`.
+@mixin between($min, $max) {
+  $lower: -width($min);
+  $upper: -width($max);
+  @if $lower >= $upper {
+    @error 'Expected the lower breakpoint to precede the upper breakpoint.';
+  }
+  @media (#{$lower} <= width < #{$upper}) {
+    @content;
+  }
+}
+
+/// Aplica o conteúdo quando o usuário solicita movimento reduzido.
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/// Aplica o conteúdo quando o ponteiro principal permite passar sobre um elemento.
+@mixin hover-capable {
+  @media (hover: hover) {
+    @content;
+  }
+}
+
+/// Aplica o conteúdo quando a área de visualização está na orientação paisagem.
+@mixin landscape {
+  @media (orientation: landscape) {
+    @content;
+  }
+}

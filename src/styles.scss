@@ -1,0 +1,19 @@
+@use 'sass:meta';
+@use 'styles/reset';
+@use 'styles/fonts';
+@use 'styles/tokens/tokens';
+
+@include tokens.emit-custom-properties;
+
+// Carrega os temas e estilos compartilhados após a declaração dos tokens globais.
+@include meta.load-css('styles/tokens/themes');
+@include meta.load-css('styles/components/buttons');
+@include meta.load-css('styles/components/inputs');
+@include meta.load-css('styles/components/cards');
+@include meta.load-css('styles/components/links');
+
+body {
+  font-family: var(--font-family-body);
+  color: var(--color-text-primary);
+  background: var(--color-background);
+}

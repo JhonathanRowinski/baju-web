@@ -1,0 +1,39 @@
+@use '../index' as ds;
+
+.ds-input {
+  @include ds.text;
+  @include ds.focus-visible;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-md);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-input);
+
+  &::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  @include ds.hover-capable {
+    &:enabled:hover {
+      border-color: var(--color-text-muted);
+    }
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  &:disabled {
+    background: var(--color-input-disabled-background);
+    color: var(--color-input-disabled-text);
+  }
+}
+
+.ds-input--compact {
+  min-block-size: var(--size-control-sm);
+  padding-block: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}

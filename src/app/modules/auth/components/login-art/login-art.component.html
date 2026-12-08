@@ -1,0 +1,125 @@
+<div class="art" aria-hidden="true">
+  <svg class="art-atmosphere" viewBox="0 0 640 480" preserveAspectRatio="none">
+    <defs>
+      <radialGradient id="baju-ambient">
+        <stop stop-color="var(--color-neutral-300)" />
+        <stop offset=".48" stop-color="var(--art-ambient-mid)" stop-opacity=".62" />
+        <stop offset="1" stop-color="var(--art-ambient-mid)" stop-opacity="0" />
+      </radialGradient>
+      <!-- As extremidades e tangentes coincidem para evitar saltos no movimento dos filamentos. -->
+      <g id="baju-filament-tile" fill="none" stroke-width="1">
+        <path
+          d="M0 418 C106 380 214 380 320 418 S534 456 640 418"
+          stroke="var(--art-blue)"
+          opacity=".24"
+        />
+        <path
+          d="M0 428 C106 394 214 394 320 428 S534 462 640 428"
+          stroke="var(--art-blue-light)"
+          opacity=".16"
+        />
+        <path
+          d="M0 444 C106 468 214 468 320 444 S534 420 640 444"
+          stroke="var(--art-blue)"
+          opacity=".12"
+        />
+      </g>
+    </defs>
+    <ellipse
+      class="ambient-wash intro"
+      cx="320"
+      cy="150"
+      rx="280"
+      ry="330"
+      fill="url(#baju-ambient)"
+    />
+    <g class="filaments">
+      <use href="#baju-filament-tile" x="-640" />
+      <use href="#baju-filament-tile" />
+    </g>
+  </svg>
+
+  <svg class="brand-scene" viewBox="0 0 640 480">
+    <defs>
+      <linearGradient
+        id="baju-projection"
+        gradientUnits="userSpaceOnUse"
+        x1="320"
+        y1="224"
+        x2="320"
+        y2="326"
+      >
+        <stop stop-color="var(--art-blue-light)" stop-opacity=".66" />
+        <stop offset=".46" stop-color="var(--art-blue)" stop-opacity=".32" />
+        <stop offset="1" stop-color="var(--art-blue)" stop-opacity="0" />
+      </linearGradient>
+      <filter id="baju-lamp-glow" x="-20%" y="-200%" width="140%" height="500%">
+        <feGaussianBlur stdDeviation="2" />
+      </filter>
+    </defs>
+
+    <!-- Os caminhos do símbolo e do lettering vêm do SVG horizontal oficial para o tema escuro. -->
+    <g transform="translate(112 149)">
+      <g class="lamp intro">
+        <g transform="scale(.85) translate(-195 -154)">
+          <g class="lamp-light intro">
+            <g class="lamp-light-pulse intro">
+              <path d="M254 226 H386 L435 326 H205 Z" fill="url(#baju-projection)" />
+              <path
+                d="M258 228 H382"
+                stroke="var(--art-blue-light)"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-opacity=".75"
+                filter="url(#baju-lamp-glow)"
+              />
+            </g>
+          </g>
+
+          <g class="lamp-head intro">
+            <path
+              class="lamp-wire intro"
+              d="M320 -480 V164"
+              stroke="var(--art-white)"
+              stroke-width="1.2"
+            />
+            <path
+              class="lamp-shade intro"
+              d="M284 164 H356 L392 224 H248 Z"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </g>
+
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              class="lamp-check intro"
+              d="M238 270 L284 314 L342 230"
+              stroke-width="17"
+              pathLength="1"
+            />
+            <path class="lamp-stem intro" d="M284 314 V346" stroke-width="11" pathLength="1" />
+            <path class="lamp-base intro" d="M262 348 H306" stroke-width="11" pathLength="1" />
+          </g>
+        </g>
+      </g>
+
+      <g class="brand-name intro">
+        <g transform="translate(188.9889527 116.4538224) scale(0.092797172 -0.092797172)">
+          <path
+            d="M505 580Q562 580 602.5 539.5Q643 499 643 442V138Q643 81 602.5 40.5Q562 0 505 0H54V770H185V580ZM512 138V442Q512 449 505 449H192Q185 449 185 442V138Q185 131 192 131H505Q512 131 512 138Z"
+          />
+          <path
+            d="M1195 580Q1252 580 1292.5 539.5Q1333 499 1333 442V0H882Q825 0 784.5 40.5Q744 81 744 138V356H1202V442Q1202 449 1195 449H744V580ZM1202 131V224H875V138Q875 131 882 131Z"
+          />
+          <path
+            d="M1612 580V-81Q1612 -138 1571.5 -178.5Q1531 -219 1474 -219H1224V-87H1474Q1481 -87 1481 -81V580Z"
+          />
+          <path
+            d="M2186 580H2317V138Q2317 81 2276.5 40.5Q2236 0 2179 0H1866Q1808 0 1768.0 40.5Q1728 81 1728 138V580H1859V138Q1859 131 1866 131H2179Q2186 131 2186 138Z"
+          />
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>

@@ -1,0 +1,52 @@
+<label
+  class="input-label"
+  [class.input-label--hidden]="hideLabel() || !label()"
+  [attr.for]="inputId()"
+>
+  {{ label() || placeholder() || 'Campo' }}
+</label>
+
+<div class="input-control" (focusout)="handleFocusOut($event)">
+  @if (icon(); as leadingIcon) {
+    <span class="ds-icon input-icon" aria-hidden="true">{{ leadingIcon }}</span>
+  }
+
+  <input
+    #field
+    class="ds-input"
+    [class.ds-input--compact]="compact()"
+    [class.has-icon]="icon()"
+    [class.has-toggle]="type() === 'password'"
+    [id]="inputId()"
+    [attr.name]="name() ?? inputId()"
+    [type]="effectiveType()"
+    [placeholder]="placeholder()"
+    [attr.autocomplete]="autocomplete()"
+    [readOnly]="readOnly()"
+    [disabled]="disabled()"
+    [required]="isRequired()"
+    [value]="value()"
+    [attr.aria-invalid]="invalid() || !!error()"
+    [attr.aria-describedby]="error() ? inputId() + '-error' : null"
+    (input)="updateValue(field.value)"
+  />
+
+  @if (type() === 'password') {
+    <button
+      type="button"
+      class="password-toggle"
+      [disabled]="disabled()"
+      [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+      [attr.aria-controls]="inputId()"
+      (click)="togglePasswordVisibility()"
+    >
+      <span class="ds-icon" aria-hidden="true">
+        {{ passwordVisible() ? 'visibility_off' : 'visibility' }}
+      </span>
+    </button>
+  }
+</div>
+
+@if (error(); as message) {
+  <p class="input-error" [id]="inputId() + '-error'" aria-live="polite">{{ message }}</p>
+}

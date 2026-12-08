@@ -1,48 +1,79 @@
-<main class="bg-gradient-to-br from-page-from via-page-via to-page-to">
-  <div class="min-h-screen flex items-center justify-center px-4 py-8 md:p-8">
-    <div class="grid items-center gap-x-10 gap-y-16 max-w-6xl w-full lg:grid-cols-2">
-      <div class="max-w-lg max-lg:mx-auto">
-        <h1 class="no-icon">
-          (;-;)
-        </h1>
-
-        <h2 class="text-4xl font-semibold text-white">
-          Ainda não temos uma logo
-        </h2>
-
-        <p class="mt-6 text-slate-200">
-          Nem um slogan... mas em breve isso será resolvido. Enquanto isso, você pode se cadastrar e começar a usar o sistema.
-        </p>
-
-        <div class="text-sm mt-12 text-slate-50">
-          <a href="#" class="text-white font-semibold underline ml-1">
-            Cadastre-se
-          </a>
+<main class="login-page">
+  <section class="login-panel" aria-labelledby="login-title">
+    <div class="ds-card login-card">
+      <header class="login-header">
+        <div class="login-logo">
+          <div class="login-logo-full">
+            <img
+              class="login-logo-light"
+              src="assets/brand/baju-logo-light.svg"
+              alt="Baju"
+              width="416"
+              height="186"
+            />
+            <img
+              class="login-logo-dark"
+              data-theme="dark"
+              src="assets/brand/baju-logo-dark.svg"
+              alt="Baju"
+              width="416"
+              height="186"
+            />
+          </div>
+          <div class="login-logo-icon">
+            <img
+              class="login-logo-light"
+              src="assets/brand/baju-icon-light.svg"
+              alt="Baju"
+              width="250"
+              height="250"
+            />
+            <img
+              class="login-logo-dark"
+              data-theme="dark"
+              src="assets/brand/baju-icon-dark.svg"
+              alt="Baju"
+              width="250"
+              height="250"
+            />
+          </div>
         </div>
+        <h1 id="login-title">Acesse sua conta</h1>
+        <p>Entre para aproveitar todos os recursos da plataforma.</p>
+      </header>
+
+      <login-form-component
+        [isSubmittingLogin]="isSubmittingLogin()"
+        [loginErrorMessage]="loginErrorMessage()"
+        (loginRequested)="onLoginRequested($event)"
+      />
+
+      <div class="login-divider">Ou entre com</div>
+
+      <div class="login-providers">
+        <button
+          type="button"
+          class="ds-button ds-button--compact ds-button--outline ds-button--preview"
+          disabled
+        >
+          <img src="assets/icons/providers/google.png" alt="" width="24" height="24" />
+          Continuar com o Google
+        </button>
+        <button
+          type="button"
+          class="ds-button ds-button--compact ds-button--outline ds-button--preview"
+          disabled
+        >
+          <img src="assets/icons/providers/microsoft.svg" alt="" width="24" height="24" />
+          Continuar com o Outlook
+        </button>
       </div>
 
-      <div class="bg-surface border border-border rounded-xl p-8 shadow-xl">
-        <h1 class="text-3xl mb-10 font-semibold text-slate-900 dark:text-slate-50">
-          Login
-        </h1>
-
-        <login-form-component
-          [isSubmittingLogin]="isSubmittingLogin()"
-          [loginErrorMessage]="loginErrorMessage()"
-          (loginRequested)="onLoginRequested($event)"
-        />
-
-        <div class="flex items-center gap-4 my-8">
-          <hr class="w-full border-slate-300 dark:border-neutral-700" />
-          <p class="text-sm text-slate-700 text-center dark:text-slate-300">ou</p>
-          <hr class="w-full border-slate-300 dark:border-neutral-700" />
-        </div>
-        
-        <a href="#" class="w-full flex items-center justify-center gap-2.5 py-2 px-3.5 text-sm rounded-md font-semibold text-slate-900 border border-slate-300 bg-white hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-50 dark:border-neutral-600 dark:bg-neutral-700 dark:hover:bg-neutral-600">
-          <img src="/assets/svgs/google-icon.svg" class="w-4 h-auto" />
-          Google
-        </a>
-      </div>
+      <p class="login-register">
+        Ainda não tem uma conta?
+        <span class="ds-link" role="link" aria-disabled="true">Cadastre-se</span>
+      </p>
     </div>
-  </div>
+  </section>
+  <login-art-component></login-art-component>
 </main>
