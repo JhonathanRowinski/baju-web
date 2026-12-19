@@ -49,12 +49,12 @@
 }
 
 .lamp-check,
-.lamp-stem,
-.lamp-base {
+.lamp-stem {
   stroke: var(--art-white);
   stroke-dasharray: 1;
 }
 
+.lamp-base,
 .brand-name {
   fill: var(--art-white);
 }
@@ -84,7 +84,7 @@
   animation: draw-lamp 320ms var(--lockup-start) ease-out both;
 }
 .art .lamp-base {
-  animation: draw-lamp 360ms 3500ms ease-out both;
+  animation: reveal-base 360ms 3500ms ease-out both;
 }
 .art .lamp-light {
   animation: switch-on 650ms 2500ms ease both;
@@ -141,6 +141,19 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes reveal-base {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 

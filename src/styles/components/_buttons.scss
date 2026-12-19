@@ -2,28 +2,39 @@
 
 .ds-button {
   @include ds.flex-center(var(--spacing-3));
-  @include ds.text(var(--font-size-md), var(--font-weight-semibold), var(--color-button-text));
+  @include ds.text(var(--font-size-md), var(--font-weight-semibold));
   @include ds.focus-visible;
   min-block-size: var(--size-control-md);
   padding: var(--spacing-2) var(--spacing-4);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-lg);
-  background: var(--color-button);
+  border: var(--border-width) solid var(--color-button-solid-border);
+  border-radius: var(--radius-control);
+  background-color: var(--button-background);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: filter var(--duration-fast) var(--easing-default);
+  transition:
+    background-color var(--duration-fast) var(--easing-default),
+    box-shadow var(--duration-fast) var(--easing-default);
+
+  > :where(.ds-icon, img, svg) {
+    flex: none;
+    inline-size: var(--size-icon-md);
+    block-size: var(--size-icon-md);
+  }
 
   @include ds.hover-capable {
     &:enabled:hover {
-      filter: brightness(0.94);
+      background-color: color-mix(in srgb, var(--button-background), currentColor 4%);
+      box-shadow: var(--shadow-md);
     }
   }
 
   &:enabled:active {
-    filter: brightness(0.88);
+    background-color: color-mix(in srgb, var(--button-background), currentColor 7%);
+    box-shadow: none;
   }
 
-  &[aria-busy='true']:enabled {
-    cursor: progress;
+  @include ds.reduced-motion {
+    transition: none;
   }
 }
 
@@ -33,16 +44,16 @@
   font-size: var(--font-size-sm);
 }
 
-.ds-button--accent {
-  background: var(--color-button-accent);
-  color: var(--color-button-accent-text);
+@each $variant in primary, secondary, info, outline {
+  .ds-button--#{$variant} {
+    --button-background: var(--color-button-#{$variant}-background);
+    color: var(--color-button-#{$variant}-text);
+  }
 }
 
-.ds-button--outline,
-.ds-button--outline.ds-button--preview:disabled {
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+.ds-button--outline {
+  border-color: var(--color-button-outline-border);
+  box-shadow: none;
 }
 
 .ds-button:disabled {
@@ -51,11 +62,17 @@
   border-color: var(--color-disabled-border);
   cursor: not-allowed;
   box-shadow: none;
-  filter: none;
   transition: none;
 }
 
-// Mantém a aparência outline e o cursor de interação das opções indisponíveis.
+.ds-button[aria-busy='true'] {
+  cursor: progress;
+}
+
+// Preserva a aparência de prévia na superfície do card.
 .ds-button--outline.ds-button--preview:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
   cursor: pointer;
 }

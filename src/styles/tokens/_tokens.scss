@@ -27,12 +27,20 @@ $breakpoints: (
     --color-neutral-300: #e5e7eb;
     --color-neutral-100: #f3f4f6;
     --color-neutral-0: var(--color-brand-white);
+    --color-slate-900: #25334a;
+    --color-slate-600: #52647b;
+    --color-slate-500: #8492a6;
+    --color-slate-400: #a0aec0;
+    --color-slate-200: #dce4ef;
+    --color-blue-900: #24476b;
     --color-blue-800: #0057ff;
+    --color-blue-700: #435a76;
     --color-blue-300: #93c5fd;
+    --color-blue-100: #dce8f5;
+    --color-blue-50: #e5effc;
     --color-green-800: #166534;
     --color-gold-800: #854d0e;
     --color-red-700: #b91c1c;
-    --color-red-500: #ef4444;
     --color-red-300: #fca5a5;
   }
 
@@ -95,6 +103,7 @@ $breakpoints: (
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-xl: 16px;
+    --radius-control: 20px;
     --radius-2xl: 24px;
     --radius-full: 9999px;
   }

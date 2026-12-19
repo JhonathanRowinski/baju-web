@@ -459,8 +459,9 @@ Exemplo de composição no template do componente de formulário de login (API i
 <form [formGroup]="loginForm" (ngSubmit)="submit()">
   <app-input type="email" label="E-mail" autocomplete="email" formControlName="email" />
   <app-input type="password" label="Senha" autocomplete="current-password" formControlName="password" />
-  <button class="ds-button ds-button--compact ds-button--accent"
-          type="submit" [disabled]="loginForm.invalid">Entrar</button>
+  <button app-button variant="primary" compact type="submit" [disabled]="loginForm.invalid">
+    Entrar
+  </button>
 </form>
 ```
 
@@ -505,7 +506,11 @@ Aplique `[Validators.required, emailValidator]` no consumidor, nunca automaticam
 
 ## 9. Design System e identidade visual
 
-Consulte o [manual do Design System](DESIGN-SYSTEM.md) antes de implementar ou modificar páginas e componentes. Verifique tokens, mixins, classes, variantes, componentes Angular compartilhados e recursos oficiais de marca. Componha novas interfaces com os recursos existentes. A página define o layout e as adaptações responsivas. A infraestrutura compartilhada define a aparência e os estados dos controles.
+Consulte o [manual do Design System](DESIGN-SYSTEM.md) antes de implementar ou modificar páginas e componentes. Verifique tokens, mixins, classes, variantes, componentes Angular compartilhados e recursos oficiais de marca. Componha novas interfaces com os recursos existentes.
+
+- O Design System centraliza cores e tokens semânticos, tipografia, bordas, raios, sombras, elevação, transições, estados de interação, variantes e estilos reutilizáveis. Fornece as dimensões padrão dos controles.
+- Os estilos de componentes definem sua estrutura interna, alinhamento, distribuição, espaçamentos, dimensões próprias e adaptações responsivas internas. Os estilos de páginas definem posicionamento, composição, dimensões contextuais, espaçamentos externos e responsividade da página.
+- Ajuste dimensões contextuais, como a largura de um botão, no consumidor. Mantenha suas cores, sombras, bordas e raios no Design System. Avalie primeiro a inclusão de uma nova necessidade visual no sistema. Reserve estilos visuais locais para situações específicas em que os recursos compartilhados não se aplicam.
 
 - Consuma os tokens semânticos globais para papéis visuais dependentes do tema. Páginas e componentes devem herdar naturalmente o tema da aplicação. Utilize `data-theme` localmente somente quando houver necessidade intencional de isolar um contexto visual. Não sobrescreva tokens semânticos nos consumidores.
 - A reutilização vale para todas as categorias de tokens, incluindo cores, tipografia, espaçamentos, dimensões, bordas, raios, sombras, durações, curvas, movimento, opacidade, breakpoints e níveis de sobreposição.
@@ -513,7 +518,7 @@ Consulte o [manual do Design System](DESIGN-SYSTEM.md) antes de implementar ou m
 - Declare novas primitivas na categoria correspondente de [`_tokens.scss`](src/styles/tokens/_tokens.scss), com nome genérico. Quando houver dependência de tema, estabeleça os mapeamentos no claro e no escuro em [`_themes.scss`](src/styles/tokens/_themes.scss). Avalie o impacto em consumidores e estados. Registre no manual o valor, o uso e a justificativa.
 - Mantenha valores estruturais particulares no consumidor, como largura máxima, proporção de painéis, dimensões da marca e geometria artística. Crie variantes ou componentes compartilhados quando houver uma necessidade concreta de reutilização.
 - Importe os mixins com `@use 'styles/index' as ds;` e preserve a exposição por `@forward`. O índice Sass deve permanecer livre de CSS global. Emita as propriedades CSS no stylesheet global por `emit-custom-properties` e mantenha o mapa de breakpoints disponível aos mixins.
-- Use as classes compartilhadas para controles nativos. Reserve a combinação outline/preview em um botão nativamente desabilitado para opções indisponíveis com a apresentação prevista no manual.
+- Use o componente compartilhado `button[app-button]` para botões do Design System. Reserve a combinação `outline` e `preview` em um botão nativamente desabilitado para opções indisponíveis com a apresentação prevista no manual.
 - Prefira composição mobile-first, tipografia relativa, propriedades lógicas, foco visível e feedback acessível nos dois temas.
 
 ## 10. Login, marca e responsividade

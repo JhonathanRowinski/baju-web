@@ -1,6 +1,7 @@
 import { Component, Input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { LoginCredentialsModel } from '../../models/login-credentials.model';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { emailValidator } from '../../../../shared/validators/email.validator';
 
@@ -12,7 +13,7 @@ import { emailValidator } from '../../../../shared/validators/email.validator';
 @Component({
   selector: 'login-form-component',
   standalone: true,
-  imports: [ReactiveFormsModule, InputComponent],
+  imports: [ReactiveFormsModule, InputComponent, ButtonComponent],
   templateUrl: './login-form.component.html',
   styleUrl: './login-form.component.scss',
 })

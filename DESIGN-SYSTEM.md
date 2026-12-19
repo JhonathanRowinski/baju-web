@@ -114,15 +114,29 @@ Valores hexadecimais sRGB e aliases da paleta. Os números nas famílias de cor 
 | `--color-neutral-500` | `#9ca3af`                                 | Texto discreto e texto de botão desabilitado no escuro.                |
 | `--color-neutral-400` | `#d1d5db`                                 | Borda comum no claro e texto secundário no escuro.                     |
 | `--color-neutral-300` | `#e5e7eb`                                 | Tonalidade clara para estados desabilitados no claro.                  |
-| `--color-neutral-100` | `#f3f4f6`                                 | Fundo de página claro e fundo de ação padrão no escuro.                |
+| `--color-neutral-100` | `#f3f4f6`                                 | Fundo de página no tema claro.                |
 | `--color-neutral-0`   | `var(--color-brand-white)` (`#fff`)       | Superfície clara e texto principal no escuro.                          |
+
+#### Cinza-azulados
+
+| Token | Valor | Finalidade e uso |
+| ----- | ----- | ---------------- |
+| `--color-slate-900` | `#25334a` | Fundo de Primary no claro e texto de ações. |
+| `--color-slate-600` | `#52647b` | Fundo de Secondary no escuro. |
+| `--color-slate-500` | `#8492a6` | Borda de Outline no claro. |
+| `--color-slate-400` | `#a0aec0` | Borda de Outline no escuro. |
+| `--color-slate-200` | `#dce4ef` | Fundo de Secondary no claro. |
 
 #### Azuis
 
-| Token              | Valor     | Finalidade e uso                              |
-| ------------------ | --------- | --------------------------------------------- |
-| `--color-blue-800` | `#0057ff` | Link, foco e ação de destaque no tema claro.  |
-| `--color-blue-300` | `#93c5fd` | Link, foco e ação de destaque no tema escuro. |
+| Token | Valor | Finalidade e uso |
+| ----- | ----- | ---------------- |
+| `--color-blue-900` | `#24476b` | Texto de Info no claro. |
+| `--color-blue-800` | `#0057ff` | Link e foco no tema claro. |
+| `--color-blue-700` | `#435a76` | Fundo de Info no escuro. |
+| `--color-blue-300` | `#93c5fd` | Link e foco no tema escuro. |
+| `--color-blue-100` | `#dce8f5` | Fundo de Info no claro. |
+| `--color-blue-50` | `#e5effc` | Texto de Info no escuro. |
 
 #### Verdes
 
@@ -141,7 +155,6 @@ Valores hexadecimais sRGB e aliases da paleta. Os números nas famílias de cor 
 | Token             | Valor     | Finalidade e uso                      |
 | ----------------- | --------- | ------------------------------------- |
 | `--color-red-700` | `#b91c1c` | Texto e borda de erro no tema claro.  |
-| `--color-red-500` | `#ef4444` | Vermelho de referência da escala.     |
 | `--color-red-300` | `#fca5a5` | Texto e borda de erro no tema escuro. |
 
 ### Cores e sombra semânticas
@@ -164,15 +177,13 @@ As interações hover e active dos botões usam os efeitos definidos nos estilos
 | `--color-text-muted`     | `var(--color-neutral-600)` (`#6b7280`) | `var(--color-neutral-500)` (`#9ca3af`) | Placeholder e textos de menor ênfase. |
 | `--color-text-link`      | `var(--color-blue-800)` (`#0057ff`)    | `var(--color-blue-300)` (`#93c5fd`)    | Texto de link.                        |
 
-#### Bordas e ações
+#### Bordas
 
-| Token                        | Claro                                  | Escuro                                 | Finalidade                             |
-| ---------------------------- | -------------------------------------- | -------------------------------------- | -------------------------------------- |
-| `--color-border`             | `var(--color-neutral-400)` (`#d1d5db`) | `var(--color-neutral-600)` (`#6b7280`) | Borda de controles, cards e divisores. |
-| `--color-button`             | `var(--color-neutral-950)` (`#1f2328`) | `var(--color-neutral-100)` (`#f3f4f6`) | Fundo da ação padrão.                  |
-| `--color-button-text`        | `var(--color-neutral-0)` (`#fff`)      | `var(--color-neutral-950)` (`#1f2328`) | Texto sobre a ação padrão.             |
-| `--color-button-accent`      | `var(--color-blue-800)` (`#0057ff`)    | `var(--color-blue-300)` (`#93c5fd`)    | Fundo da ação de destaque.             |
-| `--color-button-accent-text` | `var(--color-neutral-0)` (`#fff`)      | `var(--color-neutral-950)` (`#1f2328`) | Texto sobre a ação de destaque.        |
+| Token            | Claro                                  | Escuro                                 | Finalidade                             |
+| ---------------- | -------------------------------------- | -------------------------------------- | -------------------------------------- |
+| `--color-border` | `var(--color-neutral-400)` (`#d1d5db`) | `var(--color-neutral-600)` (`#6b7280`) | Borda de controles, cards e divisores. |
+
+A [seção de botões](#botões) registra os tokens semânticos das variantes.
 
 #### Campos e foco
 
@@ -275,8 +286,9 @@ Espessuras e raios são em `px`. As classes de controles usam raios de 12 px e o
 | `--border-width` | `1px`    | Espessura padrão de bordas e divisores.                                 |
 | `--radius-sm`    | `4px`    | Cantos discretos, como em links com foco.                               |
 | `--radius-md`    | `8px`    | Cantos moderados em elementos menores.                                  |
-| `--radius-lg`    | `12px`   | Cantos dos botões e campos.                                             |
+| `--radius-lg`    | `12px`   | Cantos dos campos.                                             |
 | `--radius-xl`    | `16px`   | Cantos de superfícies intermediárias.                                   |
+| `--radius-control` | `20px` | Cantos de controles arredondados, como botões. |
 | `--radius-2xl`   | `24px`   | Cantos de cards.                                                        |
 | `--radius-full`  | `9999px` | Forma circular em elementos quadrados e cápsula em elementos alongados. |
 
@@ -544,30 +556,49 @@ O primeiro exemplo gera `.disclosure-trigger:focus-visible { outline: 2px solid 
 
 ## Classes compartilhadas
 
-Aplique as classes diretamente aos elementos nativos. As primitivas definem medidas e os tokens semânticos fornecem as cores e a sombra do contexto. As variantes compactas são explícitas em qualquer largura de tela.
+O componente de botão aplica as classes ao elemento nativo. Para os demais elementos, use as classes compartilhadas conforme a documentação do controle. As primitivas definem medidas e os tokens semânticos fornecem as cores e a sombra do contexto. As variantes compactas são explícitas em qualquer largura de tela.
 
 ### Botões
 
-Implementação em [`_buttons.scss`](src/styles/components/_buttons.scss).
+O [componente compartilhado](src/app/shared/components/button/button.component.ts) aplica `.ds-button` e uma variante ao próprio elemento nativo. As primitivas de [`_tokens.scss`](src/styles/tokens/_tokens.scss) fornecem os valores de cor. [`_themes.scss`](src/styles/tokens/_themes.scss) associa esses valores aos papéis de cada tema. [`_buttons.scss`](src/styles/components/_buttons.scss) consome os tokens semânticos e centraliza medidas e estados.
 
-| Classe ou combinação                                        | Aparência e tokens                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.ds-button`                                                | Alinha conteúdo nos dois eixos com gap `--spacing-3`. Usa texto `--font-size-md` semibold, altura mínima `--size-control-md` (44 px), padding `--spacing-2` por `--spacing-4`, borda transparente de `--border-width` e raio `--radius-lg`. Fundo e texto usam `--color-button` e `--color-button-text`. |
-| `.ds-button.ds-button--accent`                              | Usa `--color-button-accent` e `--color-button-accent-text`. Reserve para a ação principal do grupo.                                                                                                                                                                                                      |
-| `.ds-button.ds-button--outline`                             | Usa `--color-surface`, `--color-border` e `--color-text-primary` para uma ação de menor ênfase.                                                                                                                                                                                                          |
-| `.ds-button.ds-button--compact`                             | Usa `--size-control-sm` (36 px), padding de bloco `--spacing-1` e texto `--font-size-sm`. Combina com a base, accent ou outline.                                                                                                                                                                         |
-| `.ds-button.ds-button--outline.ds-button--preview:disabled` | Mantém a paleta outline e o cursor pointer para uma opção indisponível. O atributo nativo `disabled` impede ativação e foco por Tab. Pode combinar com compact.                                                                                                                                          |
+| Variante | Finalidade | Claro (fundo / texto / borda) | Escuro (fundo / texto / borda) |
+| -------- | ---------- | ----------------------------- | ------------------------------ |
+| Primary | Ação principal do grupo. | `#25334A` / `#FFFFFF` / transparente | `#FFFFFF` / `#25334A` / transparente |
+| Secondary | Ação complementar com preenchimento. | `#DCE4EF` / `#25334A` / transparente | `#52647B` / `#FFFFFF` / transparente |
+| Outline | Ação de menor ênfase, como voltar ou cancelar. | transparente / `#25334A` / `#8492A6` | transparente / `#FFFFFF` / `#A0AEC0` |
+| Info | Ação associada a informações ou detalhes. | `#DCE8F5` / `#24476B` / transparente | `#435A76` / `#E5EFFC` / transparente |
 
-O botão disponível usa cursor pointer, foco de `--color-focus`, brilho de `0.94` no hover quando o ponteiro permite e brilho de `0.88` durante a ativação. A transição de filtro usa `--duration-fast` e `--easing-default`. Quando habilitado, `aria-busy="true"` muda o cursor para progress. O consumidor controla a indisponibilidade durante o envio.
+Os tokens `--color-button-<variant>-background` e `--color-button-<variant>-text` mapeiam a paleta. Primary usa `--color-slate-900` e `--color-neutral-0` no claro, na ordem inversa no escuro. Secondary usa `--color-slate-200` e `--color-slate-900` no claro, e `--color-slate-600` e `--color-neutral-0` no escuro. Info usa `--color-blue-100` e `--color-blue-900` no claro, e `--color-blue-700` e `--color-blue-50` no escuro.
 
-O estado `:disabled` convencional usa `--color-disabled-background`, `--color-disabled-text`, `--color-disabled-border` e cursor not-allowed. Remove sombra, filtro e transição. As condições `:enabled:hover` e `:enabled:active` deixam opções desabilitadas sem esses efeitos. O seletor específico de preview preserva as cores outline nos dois temas. Use o modificador com outline e `disabled`. Escolha uma variante cromática por botão.
+Outline tem fundo transparente, texto `--color-slate-900` no claro e `--color-neutral-0` no escuro. Seu token `--color-button-outline-border` usa `--color-slate-500` no claro e `--color-slate-400` no escuro. As variantes preenchidas usam a borda transparente de `--color-button-solid-border`. Os tokens semânticos de sucesso, atenção e erro atendem às mensagens e aos demais componentes de feedback.
+
+#### API do ButtonComponent
+
+Importe `ButtonComponent` no componente Angular consumidor. Aplique `app-button` a um `<button>` e coloque o texto e os ícones dentro dele. Ícones decorativos usam `aria-hidden="true"` ou `alt=""`. Em botões só com ícone, forneça um nome acessível, como `aria-label`. Os atributos ARIA e os eventos nativos ficam no próprio botão.
+
+| Input | Tipo e padrão | Uso |
+| ----- | ------------- | --- |
+| `variant` | `ButtonVariant`, padrão `primary` | Seleciona uma das quatro variantes cromáticas. |
+| `type` | `button`, `submit` ou `reset`, padrão `button` | Define a ação nativa no formulário. |
+| `compact` | booleano, padrão `false` | Usa a altura mínima de 36 px e o texto de `--font-size-sm`. |
+| `disabled` | booleano, padrão `false` | Impede ativação e retira o botão da navegação por Tab. |
+| `loading` | booleano, padrão `false` | Define `aria-busy="true"`, bloqueia ativações repetidas e usa cursor progress. |
+| `preview` | booleano, padrão `false` | Em opções desabilitadas com Outline, mantém a paleta de superfície e o cursor pointer. |
+
+A altura mínima padrão é de 44 px, com raio de 20 px, padding horizontal de 16 px, borda de 1 px e texto semibold. O botão centraliza texto e ícone com gap de 12 px. Material Icons Two Tone é a referência para novos ícones de botão, com tamanho de 20 px e cor herdada da ação quando o ícone usa `currentColor`.
+
+Botões sólidos usam `--shadow-sm` em repouso. Outline fica sem sombra em repouso. O hover mistura 4% da cor do texto ao fundo e usa `--shadow-md` quando o dispositivo permite hover. A ativação eleva a mistura a 7% e retira a sombra. O teclado aciona o indicador `--color-focus`. Com `prefers-reduced-motion: reduce`, as transições de fundo e sombra ficam desativadas.
+
+Disabled e loading são estados compartilhados pelas quatro variantes. O botão nativamente desabilitado usa `--color-disabled-background`, `--color-disabled-text` e `--color-disabled-border`, com cursor not-allowed. Os valores são `#D1D5DB / #6B7280 / #E5E7EB` no claro e `#323B44 / #9CA3AF / #47515C` no escuro. Loading mantém essa paleta com cursor progress. Use uma região de status no consumidor quando a operação exigir um anúncio textual.
 
 ```html
-<button class="ds-button" type="button">Revisar</button>
-<button class="ds-button ds-button--accent ds-button--compact" type="submit">Salvar</button>
-<button class="ds-button ds-button--outline" type="button">Cancelar</button>
-<button class="ds-button" type="button" disabled>Enviar</button>
-<button class="ds-button ds-button--outline ds-button--preview" type="button" disabled>
+<button app-button variant="primary" compact type="submit" [loading]="salvando">Salvar</button>
+<button app-button variant="secondary">Continuar</button>
+<button app-button variant="info">Saiba mais</button>
+<button app-button variant="outline">Voltar</button>
+<button app-button variant="outline" compact preview disabled>
+  <img src="assets/icons/providers/google.png" alt="" width="24" height="24" />
   Continuar com o Google
 </button>
 ```
@@ -661,13 +692,14 @@ O exemplo abaixo usa caminhos relativos a `src/app/modules/auth/components/conta
 ```typescript
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import { emailValidator } from '../../../../shared/validators/email.validator';
 
 @Component({
   selector: 'app-contact-form',
   standalone: true,
-  imports: [InputComponent, ReactiveFormsModule],
+  imports: [ButtonComponent, InputComponent, ReactiveFormsModule],
   templateUrl: './contact-form.component.html',
 })
 export class ContactFormComponent {
@@ -710,7 +742,7 @@ export class ContactFormComponent {
     formControlName="email"
     [error]="emailError"
   />
-  <button class="ds-button ds-button--accent" type="submit">Confirmar e-mail</button>
+  <button app-button variant="primary" type="submit">Confirmar e-mail</button>
   <p role="status">{{ confirmedEmail ? 'E-mail confirmado: ' + confirmedEmail : '' }}</p>
 </form>
 
@@ -727,11 +759,19 @@ export class ContactFormComponent {
 
 ## Reutilização e evolução
 
-Páginas e componentes devem se adaptar às escalas e variantes globais. Antes de alterar uma interface, confira o catálogo de tokens, os mixins, as classes, as variantes e os componentes Angular. Reaproveite o que já atende à necessidade. A página organiza seções, alinhamento, espaçamento e responsividade. A infraestrutura compartilhada mantém a aparência e os estados dos controles.
+Antes de alterar uma interface, confira os tokens, mixins, classes, variantes e componentes Angular já disponíveis.
+
+| Camada | Responsabilidade |
+| ------ | ---------------- |
+| Design System | Identidade visual, incluindo cores e tokens semânticos, tipografia, bordas, raios, sombras, elevação, transições, estados de interação e variantes. Fornece estilos reutilizáveis e dimensões padrão. |
+| Componente | Estrutura interna, alinhamento, distribuição, espaçamento, dimensões próprias e adaptação responsiva do conteúdo. |
+| Página | Posicionamento dos componentes, composição do layout, dimensões contextuais, espaçamentos externos e responsividade da página. |
+
+A página pode definir a largura de um botão para encaixá-lo no layout. A classe `.ds-button` e os modificadores de variante fornecem sua aparência, inclusive cores, sombras, bordas e raios. Avalie novas necessidades visuais primeiro no Design System. Reserve estilos visuais locais para situações específicas em que os recursos compartilhados não se aplicam.
 
 | Necessidade                                                                           | Recurso                                                                                               |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Aplicar um estilo e os estados do sistema a um elemento nativo                        | Classe compartilhada, como `.ds-button` ou `.ds-card`.                                                |
+| Aplicar um estilo e os estados do sistema a um elemento nativo                        | `ButtonComponent` para botões Angular e classes globais como `.ds-card` para superfícies.                                                |
 | Integrar aparência, comportamento do campo e acessibilidade a Angular Forms           | `InputComponent`.                                                                                     |
 | Encapsular uma composição ou um comportamento de uma funcionalidade                   | Componente dentro do módulo, como a arte do login.                                                    |
 | Reaproveitar um comportamento de interface independente de negócio em casos concretos | Componente em `shared/components/`, com API pequena e integração pelos mecanismos nativos do Angular. |
@@ -761,7 +801,7 @@ A classe global fornece a superfície do card. Os estilos locais organizam o con
   </header>
   <div class="overview-actions">
     <a class="ds-link" href="#details">Ver detalhes</a>
-    <button class="ds-button ds-button--outline ds-button--compact" type="button">Voltar</button>
+    <button app-button variant="outline" compact>Voltar</button>
   </div>
 </article>
 <section id="details" aria-label="Detalhes">
@@ -850,7 +890,7 @@ Controles compartilhados já incluem foco visível. Se um controle específico p
 }
 ```
 
-**Escolha a densidade pelo modificador global.** Use `class="ds-button ds-button--compact"` em uma ação compacta. Uma sobrescrita local como `.form button { min-block-size: 34px; }` quebra a consistência de altura, padding e tipografia dos botões compactos. Para fixar um tema visual, aplique `data-theme`. Redefinir `--color-surface` em um card muda uma propriedade isolada e deixa bordas, texto, sombra e estados no contexto herdado.
+**Escolha a densidade pela API compartilhada.** Use `compact` no `button[app-button]` em uma ação compacta. Uma sobrescrita local como `.form button { min-block-size: 34px; }` quebra a consistência de altura, padding e tipografia dos botões compactos. Para fixar um tema visual, aplique `data-theme`. Redefinir `--color-surface` em um card muda uma propriedade isolada e deixa bordas, texto, sombra e estados no contexto herdado.
 
 ## Recursos locais
 
@@ -862,6 +902,8 @@ Controles compartilhados já incluem foco visível. Se um controle específico p
 | [`baju-icon-dark.svg`](src/assets/brand/baju-icon-dark.svg)   | Símbolo isolado para o tema escuro, com viewport quadrada de 250 × 250.    |
 | [`baju-logo-light.svg`](src/assets/brand/baju-logo-light.svg) | Símbolo com lettering à direita para o tema claro, viewport de 416 × 186.  |
 | [`baju-logo-dark.svg`](src/assets/brand/baju-logo-dark.svg)   | Símbolo com lettering à direita para o tema escuro, viewport de 416 × 186. |
+
+Na variante clara, o Y do abajur e o lettering usam preenchimento branco suave (`#F3F4F6`) e contorno grafite (`#1F2328`). O Y tem uma silhueta vetorial contínua, compartilhada pelo ícone e pela logo horizontal. O contorno de ambos fica atrás do preenchimento para preservar a espessura das formas em dimensões reduzidas.
 
 Preserve a proporção, os paths e a grafia do lettering ao dimensionar a marca. Se o arquivo for a única identificação do produto, use `alt="Baju"`. Use `alt=""` para imagens decorativas quando a identificação já estiver disponível como texto no mesmo contexto.
 
@@ -892,7 +934,7 @@ A [página de login](src/app/modules/auth/pages/login/login.page.html) trata a a
 
 A marca visível segue o tema da aplicação pelos seletores de contexto, com a imagem escura em superfície do tema escuro. O cabeçalho centraliza a marca em uma área de 67 px de altura. Usa somente o símbolo a partir de 1024 px e a logo horizontal abaixo desse limite. Os arquivos de cada versão preservam suas proporções. O título usa `text` em `--font-size-2xl` e a descrição usa `caption`.
 
-O [formulário](src/app/modules/auth/components/login-form/login-form.component.html) usa `app-input` compacto com rótulos visualmente ocultos, `mail` e `lock`, preenchimento automático e controle de visibilidade da senha. O e-mail usa `required` e `emailValidator`. A senha usa `required` e mínimo de oito caracteres. Mensagens individuais aparecem para campos inválidos e tocados. A mensagem de autenticação aparece entre a recuperação de senha e o botão Entrar, alinhada ao início do formulário, com `role="alert"`. A região de status anuncia o envio. Entrar usa accent e compact, com bloqueio durante o envio ou quando o grupo está inválido. Os botões Google e Outlook usam compact, outline, preview e `disabled`. Recuperação e cadastro usam `.ds-link` com `aria-disabled="true"`. Essas opções têm apresentação de indisponibilidade.
+O [formulário](src/app/modules/auth/components/login-form/login-form.component.html) usa `app-input` compacto com rótulos visualmente ocultos, `mail` e `lock`, preenchimento automático e controle de visibilidade da senha. O e-mail usa `required` e `emailValidator`. A senha usa `required` e mínimo de oito caracteres. Mensagens individuais aparecem para campos inválidos e tocados. A mensagem de autenticação aparece entre a recuperação de senha e o botão Entrar, alinhada ao início do formulário, com `role="alert"`. A região de status anuncia o envio. Entrar usa Primary e `compact`, com bloqueio durante o envio ou quando o grupo está inválido. Os botões Google e Outlook usam compact, outline, preview e `disabled`. Recuperação e cadastro usam `.ds-link` com `aria-disabled="true"`. Essas opções têm apresentação de indisponibilidade.
 
 ### Arte e animação
 
@@ -907,7 +949,7 @@ O [SVG inline](src/app/modules/auth/components/login-art/login-art.component.htm
 | 2500 ms | 650 ms         | Luz azul sobe de 0 para 0,9, baixa para 0,45 e termina em 1.                                                                                                          |
 | 3150 ms | 550 ms         | Cúpula vira grafite com contorno neutro 700. O check passa de azul para branco suave (neutro 100). A elipse ambiental chega a 16%.                                    |
 | 3350 ms | 320 ms         | Traço desenha a extensão vertical branca.                                                                                                                             |
-| 3500 ms | 360 ms         | Traço desenha a base horizontal branca curta.                                                                                                                         |
+| 3500 ms | 360 ms         | A base horizontal branca de cantos arredondados é revelada da esquerda para a direita.                                                                                                                         |
 | 3350 ms | 750 ms         | Lettering entra com opacidade e recuo horizontal inicial de 22 unidades. O símbolo desliza para a esquerda a partir de `translateX(101.75px)` até a composição final. |
 | 4100 ms | 6 s por ciclo  | Luz pulsa suavemente, com opacidade de 0,86 na metade do ciclo.                                                                                                       |
 

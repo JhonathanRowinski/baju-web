@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { LoginHandler } from '../../handlers/login.handler';
 import type { LoginCredentialsModel } from '../../models/login-credentials.model';
 import { LoginArtComponent } from '../../components/login-art/login-art.component';
@@ -14,7 +15,7 @@ import { LoginFormComponent } from '../../components/login-form/login-form.compo
 @Component({
   selector: 'login-page-component',
   standalone: true,
-  imports: [LoginArtComponent, LoginFormComponent],
+  imports: [LoginArtComponent, LoginFormComponent, ButtonComponent],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
 })

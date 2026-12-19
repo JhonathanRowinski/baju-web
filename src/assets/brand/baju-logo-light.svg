@@ -4,12 +4,13 @@
 <g transform="scale(.85) translate(-195 -154)"><path d="M254 226 H386 L435 326 H205 Z" fill="url(#beam)"/>
 <path d="M258 228 H382" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
 <path d="M284 164 H356 L392 224 H248 Z" fill="#1F2328"/>
-<g fill="none" stroke="#1F2328" stroke-linecap="round" stroke-linejoin="round">
-<path d="M238 270 L284 314 L342 230" stroke-width="17"/>
-<path d="M284 314 V346" stroke-width="11"/>
-<path d="M262 348 H306" stroke-width="11"/>
-</g></g>
-<g fill="#1F2328" transform="translate(188.9889527 116.4538224) scale(0.092797172 -0.092797172)">
+<path d="M232.125 276.142 A8.5 8.5 0 0 1 243.875 263.858 L282.668 300.967 L335.005 225.170
+  A8.5 8.5 0 0 1 348.995 234.830 L290.995 318.830 A8.5 8.5 0 0 1 289.5 320.481
+  V344.5 H305 A1.5 1.5 0 0 1 306.5 346 V350 A1.5 1.5 0 0 1 305 351.5
+  H263 A1.5 1.5 0 0 1 261.5 350 V346 A1.5 1.5 0 0 1 263 344.5 H278.5
+  V320.481 A8.5 8.5 0 0 1 278.125 320.142 Z"
+  fill="#F3F4F6" stroke="#1F2328" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill"/></g>
+<g fill="#F3F4F6" stroke="#1F2328" stroke-width="48" stroke-linejoin="round" paint-order="stroke fill" transform="translate(188.9889527 116.4538224) scale(0.092797172 -0.092797172)">
 <path d="M505 580Q562 580 602.5 539.5Q643 499 643 442V138Q643 81 602.5 40.5Q562 0 505 0H54V770H185V580ZM512 138V442Q512 449 505 449H192Q185 449 185 442V138Q185 131 192 131H505Q512 131 512 138Z"/>
 <path d="M1195 580Q1252 580 1292.5 539.5Q1333 499 1333 442V0H882Q825 0 784.5 40.5Q744 81 744 138V356H1202V442Q1202 449 1195 449H744V580ZM1202 131V224H875V138Q875 131 882 131Z"/>
 <path d="M1612 580V-81Q1612 -138 1571.5 -178.5Q1531 -219 1474 -219H1224V-87H1474Q1481 -87 1481 -81V580Z"/>

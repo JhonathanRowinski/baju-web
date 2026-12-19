@@ -37,10 +37,12 @@
   }
 
   <button
+    app-button
     type="submit"
-    class="ds-button ds-button--compact ds-button--accent"
-    [disabled]="loginForm.invalid || isSubmittingLogin"
-    [attr.aria-busy]="isSubmittingLogin"
+    variant="primary"
+    compact
+    [disabled]="loginForm.invalid"
+    [loading]="isSubmittingLogin"
   >
     {{ isSubmittingLogin ? 'Entrando…' : 'Entrar' }}
   </button>

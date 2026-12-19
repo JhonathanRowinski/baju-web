@@ -6,8 +6,8 @@
 <path d="M284 164 H356 L392 224 H248 Z" fill="#1F2328" stroke="#47515C" stroke-width="2" stroke-linejoin="round"/>
 <g fill="none" stroke="#F3F4F6" stroke-linecap="round" stroke-linejoin="round">
 <path d="M238 270 L284 314 L342 230" stroke-width="17"/>
-<path d="M284 314 V346" stroke-width="11"/>
-<path d="M262 348 H306" stroke-width="11"/>
+<path d="M284 314 V346" stroke-width="11" stroke-linecap="butt"/>
+<rect x="261.5" y="344.5" width="45" height="7" rx="1.5" fill="#F3F4F6" stroke="none"/>
 </g></g>
 <g fill="#F3F4F6" transform="translate(188.9889527 116.4538224) scale(0.092797172 -0.092797172)">
 <path d="M505 580Q562 580 602.5 539.5Q643 499 643 442V138Q643 81 602.5 40.5Q562 0 505 0H54V770H185V580ZM512 138V442Q512 449 505 449H192Q185 449 185 442V138Q185 131 192 131H505Q512 131 512 138Z"/>

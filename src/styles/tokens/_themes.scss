@@ -1,55 +1,111 @@
-// Tokens semânticos do tema claro, aplicado por padrão e em contextos explícitos.
+// Tokens semânticos compartilhados entre os temas claro e escuro.
+:root {
+  --color-button-outline-background: transparent;
+  --color-button-solid-border: transparent;
+}
+
+// Tokens semânticos do tema claro, aplicado por padrão
+// e em contextos explícitos.
 :root,
 [data-theme='light'] {
   color-scheme: light;
+
+  // Superfícies — fundos de páginas, cards e painéis.
   --color-background: var(--color-neutral-100);
   --color-surface: var(--color-neutral-0);
+
+  // Textos — hierarquia tipográfica, placeholders e links.
   --color-text-primary: var(--color-neutral-950);
   --color-text-secondary: var(--color-neutral-700);
   --color-text-muted: var(--color-neutral-600);
   --color-text-link: var(--color-blue-800);
+
+  // Bordas — delimitação de controles, cards e divisores.
   --color-border: var(--color-neutral-400);
-  --color-button: var(--color-neutral-950);
-  --color-button-text: var(--color-neutral-0);
-  --color-button-accent: var(--color-blue-800);
-  --color-button-accent-text: var(--color-neutral-0);
+
+  // Botões — variantes com aparência dependente do tema.
+  --color-button-primary-background: var(--color-slate-900);
+  --color-button-primary-text: var(--color-neutral-0);
+  --color-button-secondary-background: var(--color-slate-200);
+  --color-button-secondary-text: var(--color-slate-900);
+  --color-button-info-background: var(--color-blue-100);
+  --color-button-info-text: var(--color-blue-900);
+  --color-button-outline-text: var(--color-slate-900);
+  --color-button-outline-border: var(--color-slate-500);
+
+  // Inputs — superfície dos campos de formulário.
   --color-input: var(--color-surface);
+
+  // Foco — indicação visual de foco nos elementos interativos.
   --color-focus: var(--color-blue-800);
+
+  // Feedback — mensagens de sucesso, atenção e erro.
   --color-success: var(--color-green-800);
   --color-warning: var(--color-gold-800);
   --color-error: var(--color-red-700);
+
+  // Botões desabilitados — aparência das ações indisponíveis.
   --color-disabled-background: var(--color-neutral-400);
   --color-disabled-text: var(--color-neutral-600);
   --color-disabled-border: var(--color-neutral-300);
+
+  // Inputs desabilitados — aparência dos campos indisponíveis.
   --color-input-disabled-background: var(--color-neutral-300);
   --color-input-disabled-text: var(--color-neutral-700);
+
+  // Elevação — sombras aplicadas às superfícies.
   --shadow-surface: var(--shadow-sm);
 }
 
-// Tokens semânticos do tema escuro. A classe `.dark` é aceita na ausência de `data-theme`.
+// Tokens semânticos do tema escuro.
+// A classe `.dark` é aceita na ausência de `data-theme`.
 [data-theme='dark'],
 .dark:not([data-theme]) {
   color-scheme: dark;
+
+  // Superfícies — fundos de páginas, cards e painéis.
   --color-background: var(--color-neutral-950);
   --color-surface: var(--color-neutral-900);
+
+  // Textos — hierarquia tipográfica, placeholders e links.
   --color-text-primary: var(--color-neutral-0);
   --color-text-secondary: var(--color-neutral-400);
   --color-text-muted: var(--color-neutral-500);
   --color-text-link: var(--color-blue-300);
+
+  // Bordas — delimitação de controles, cards e divisores.
   --color-border: var(--color-neutral-600);
-  --color-button: var(--color-neutral-100);
-  --color-button-text: var(--color-neutral-950);
-  --color-button-accent: var(--color-blue-300);
-  --color-button-accent-text: var(--color-neutral-950);
+
+  // Botões — variantes com aparência dependente do tema.
+  --color-button-primary-background: var(--color-neutral-0);
+  --color-button-primary-text: var(--color-slate-900);
+  --color-button-secondary-background: var(--color-slate-600);
+  --color-button-secondary-text: var(--color-neutral-0);
+  --color-button-info-background: var(--color-blue-700);
+  --color-button-info-text: var(--color-blue-50);
+  --color-button-outline-text: var(--color-neutral-0);
+  --color-button-outline-border: var(--color-slate-400);
+
+  // Inputs — superfície dos campos de formulário.
   --color-input: var(--color-neutral-800);
+
+  // Foco — indicação visual de foco nos elementos interativos.
   --color-focus: var(--color-blue-300);
+
+  // Feedback — mensagens de sucesso, atenção e erro.
   --color-success: var(--color-brand-green);
   --color-warning: var(--color-brand-gold);
   --color-error: var(--color-red-300);
+
+  // Botões desabilitados — aparência das ações indisponíveis.
   --color-disabled-background: var(--color-neutral-800);
   --color-disabled-text: var(--color-neutral-500);
   --color-disabled-border: var(--color-neutral-700);
+
+  // Inputs desabilitados — aparência dos campos indisponíveis.
   --color-input-disabled-background: var(--color-neutral-800);
   --color-input-disabled-text: var(--color-neutral-400);
+
+  // Elevação — sombras aplicadas às superfícies.
   --shadow-surface: var(--shadow-dark);
 }

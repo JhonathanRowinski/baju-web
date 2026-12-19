@@ -118,12 +118,6 @@
 
 .login-providers {
   @include ds.grid($gap: var(--spacing-2));
-
-  img {
-    flex: none;
-    inline-size: var(--size-icon-md);
-    block-size: var(--size-icon-md);
-  }
 }
 
 .login-register {

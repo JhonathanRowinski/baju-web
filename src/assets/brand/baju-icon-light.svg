@@ -4,9 +4,10 @@
 <path d="M254 226 H386 L435 326 H205 Z" fill="url(#beam)"/>
 <path d="M258 228 H382" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
 <path d="M284 164 H356 L392 224 H248 Z" fill="#1F2328"/>
-<g fill="none" stroke="#1F2328" stroke-linecap="round" stroke-linejoin="round">
-<path d="M238 270 L284 314 L342 230" stroke-width="17"/>
-<path d="M284 314 V346" stroke-width="11"/>
-<path d="M262 348 H306" stroke-width="11"/>
-</g>
+<path d="M232.125 276.142 A8.5 8.5 0 0 1 243.875 263.858 L282.668 300.967 L335.005 225.170
+  A8.5 8.5 0 0 1 348.995 234.830 L290.995 318.830 A8.5 8.5 0 0 1 289.5 320.481
+  V344.5 H305 A1.5 1.5 0 0 1 306.5 346 V350 A1.5 1.5 0 0 1 305 351.5
+  H263 A1.5 1.5 0 0 1 261.5 350 V346 A1.5 1.5 0 0 1 263 344.5 H278.5
+  V320.481 A8.5 8.5 0 0 1 278.125 320.142 Z"
+  fill="#F3F4F6" stroke="#1F2328" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill"/>
 </svg>
