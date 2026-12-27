@@ -11,6 +11,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { AuthRepository } from '../../data/auth/auth.repository';
 import { LoginHandler } from '../../modules/auth/handlers/login.handler';
 import { AppComponent } from '../../app.component';
@@ -26,8 +27,9 @@ describe('Sessão por cookies', () => {
     requests: HttpTestingController,
     state: AuthSession,
     repository: AuthRepository;
-  const session = '/api/auth/session',
-    refresh = '/api/auth/refresh';
+  const api = environment.apiBaseUrl;
+  const session = `${api}/auth/session`,
+    refresh = `${api}/auth/refresh`;
   const error = vi.fn();
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -88,7 +90,7 @@ describe('Sessão por cookies', () => {
     fixture.detectChanges();
     const navigate = vi.spyOn(router, 'navigateByUrl');
     const complete = vi.fn();
-    for (const path of ['/api/a', '/api/b']) {
+    for (const path of [`${api}/a`, `${api}/b`]) {
       http.get(path).subscribe({ error, complete });
       reject(requests.expectOne(path));
     }
@@ -110,7 +112,10 @@ describe('Sessão por cookies', () => {
   it('aguarda a confirmação inicial', () => {
     TestBed.runInInjectionContext(initializeSession).subscribe();
     expect(state.currentSession()).toBe('unverified');
-    requests.expectOne(session).flush(null, { status: 204, statusText: 'No Content' });
+    const request = requests.expectOne(session);
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.headers.has('X-XSRF-TOKEN')).toBe(false);
+    request.flush(null, { status: 204, statusText: 'No Content' });
     expect(state.currentSession()).toBe('authenticated');
   });
   it('renova no início e repete a consulta uma vez', () => {
@@ -134,16 +139,16 @@ describe('Sessão por cookies', () => {
   it('compartilha a rotação e reaproveita o resultado para um 401 atrasado', () => {
     state.setSession();
     for (const path of ['a', 'b', 'c']) {
-      http.get('/api/' + path).subscribe({ error });
+      http.get(`${api}/${path}`).subscribe({ error });
     }
-    const late = requests.expectOne('/api/c');
-    reject(requests.expectOne('/api/a'));
-    reject(requests.expectOne('/api/b'));
+    const late = requests.expectOne(`${api}/c`);
+    reject(requests.expectOne(`${api}/a`));
+    reject(requests.expectOne(`${api}/b`));
     requests.expectOne(refresh).flush({});
     reject(late);
-    requests.expectOne('/api/a').flush({});
-    requests.expectOne('/api/b').flush({});
-    reject(requests.expectOne('/api/c'));
+    requests.expectOne(`${api}/a`).flush({});
+    requests.expectOne(`${api}/b`).flush({});
+    reject(requests.expectOne(`${api}/c`));
     expect(error).toHaveBeenCalledOnce();
   });
   it('ignora rejeições de outras credenciais e falhas CSRF', () => {
@@ -153,16 +158,16 @@ describe('Sessão por cookies', () => {
       [ErrorCode.INVALID_CREDENTIALS, 401],
       [ErrorCode.CSRF_TOKEN_INVALID, 403],
     ] as const) {
-      http.post('/api/action', {}).subscribe({ error });
-      reject(requests.expectOne('/api/action'), code, status);
+      http.post(`${api}/action`, {}).subscribe({ error });
+      reject(requests.expectOne(`${api}/action`), code, status);
     }
     expect(state.currentSession()).toBe('authenticated');
   });
   it('preserva a sessão em falhas de rede, servidor ou CSRF durante o refresh', () => {
     state.setSession();
     for (const status of [0, 500, 403]) {
-      http.get('/api/a').subscribe({ error });
-      reject(requests.expectOne('/api/a'));
+      http.get(`${api}/a`).subscribe({ error });
+      reject(requests.expectOne(`${api}/a`));
       const req = requests.expectOne(refresh);
       if (status) {
         reject(req, status === 403 ? ErrorCode.CSRF_TOKEN_INVALID : null, status);
@@ -173,14 +178,17 @@ describe('Sessão por cookies', () => {
     expect(state.currentSession()).toBe('authenticated');
     expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
   });
-  it('aguarda o pré-CSRF, envia o header nativo e não renova por erro de login', () => {
+  it('aguarda o pré-CSRF, envia o cabeçalho CSRF à API e não renova por erro de login', () => {
     const login = TestBed.inject(LoginHandler);
     for (const success of [false, true]) {
       login.authenticate({ email: 'test@example.org', password: 'test' }).subscribe({ error });
-      requests.expectNone('/api/auth/login');
+      requests.expectNone(`${api}/auth/login`);
       document.cookie = 'XSRF-TOKEN=pre; Path=/';
-      requests.expectOne('/api/auth/csrf').flush(null);
-      const req = requests.expectOne('/api/auth/login');
+      const preSession = requests.expectOne(`${api}/auth/csrf`);
+      expect(preSession.request.withCredentials).toBe(true);
+      expect(preSession.request.headers.has('X-XSRF-TOKEN')).toBe(false);
+      preSession.flush(null, { status: 204, statusText: 'No Content' });
+      const req = requests.expectOne(`${api}/auth/login`);
       expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('pre');
       expect(req.request.withCredentials).toBe(true);
       if (success) {
@@ -194,7 +202,13 @@ describe('Sessão por cookies', () => {
   });
   it('isola destinos externos e caminhos fora da API', () => {
     document.cookie = 'XSRF-TOKEN=pre; Path=/';
-    for (const path of ['https://example.org/api/test', '//example.org/api/test', '/api-other']) {
+    for (const path of [
+      'https://example.org/api/test',
+      '//example.org/api/test',
+      '/api-other',
+      `${api}-other`,
+      '/api/test',
+    ]) {
       http.post(path, {}).subscribe();
       const req = requests.expectOne(path);
       expect(req.request.headers.has('X-XSRF-TOKEN')).toBe(false);
@@ -204,8 +218,8 @@ describe('Sessão por cookies', () => {
   });
   it('descarta erros de uma renovação anterior a um novo login', () => {
     state.setSession();
-    http.get('/api/a').subscribe({ error });
-    reject(requests.expectOne('/api/a'));
+    http.get(`${api}/a`).subscribe({ error });
+    reject(requests.expectOne(`${api}/a`));
     const pending = requests.expectOne(refresh);
     state.clearSession();
     state.setSession();
@@ -213,12 +227,18 @@ describe('Sessão por cookies', () => {
     expect(state.currentSession()).toBe('authenticated');
   });
   it('preserva o logout quando chega uma resposta atrasada', () => {
+    document.cookie = 'XSRF-TOKEN=session; Path=/';
     state.setSession();
-    http.get('/api/a').subscribe({ error });
-    reject(requests.expectOne('/api/a'));
+    http.get(`${api}/a`).subscribe({ error });
+    reject(requests.expectOne(`${api}/a`));
     repository.revoke().subscribe();
     const pending = requests.expectOne(refresh);
-    requests.expectOne('/api/auth/logout').flush(null);
+    const logout = requests.expectOne(`${api}/auth/logout`);
+    for (const { request } of [pending, logout]) {
+      expect(request.withCredentials).toBe(true);
+      expect(request.headers.get('X-XSRF-TOKEN')).toBe('session');
+    }
+    logout.flush(null, { status: 204, statusText: 'No Content' });
     expect(pending.cancelled).toBe(true);
     expect(state.currentSession()).toBe('unauthenticated');
   });

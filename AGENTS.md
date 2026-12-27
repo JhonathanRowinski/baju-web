@@ -347,7 +347,7 @@ export interface LoginCredentialsModel {
 
 ### 6.2. API service
 
-Consulte [AuthService](src/app/data/auth/auth.service.ts). O serviço concentra os endpoints de sessão, login, renovação e logout. As opções de credenciais ficam no interceptor e o HttpClient envia o cabeçalho XSRF.
+Consulte [AuthService](src/app/data/auth/auth.service.ts). O serviço concentra os endpoints de sessão, login, renovação e logout. Monte URLs a partir de `environment.apiBaseUrl`. O interceptor restringe credenciais e o cabeçalho XSRF à origem e ao caminho da API.
 
 ### 6.3. Repository
 
@@ -393,7 +393,7 @@ Prefira providers no escopo necessário. Não registre outra instância de um se
 O inicializador aguarda a consulta de sessão. Uma confirmação HTTP 204 permite chamar `setSession()`. Preservar `unverified` em falhas transitórias mantém o aviso da aplicação sem antecipar uma decisão de acesso.
 
 - O `AuthService` executa HTTP. O `AuthRepository` coordena as operações e não injeta o Router. O `LoginHandler` confirma o acesso após o login. A página controla envio, mensagens e navegação de sucesso.
-- Preserve cookies HttpOnly, CORS e a configuração XSRF do HttpClient. Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Restrinja credenciais à origem confiável. Exclua pré-CSRF, login e refresh da recuperação automática.
+- Preserve cookies HttpOnly, CORS e a configuração XSRF do HttpClient. Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Compare a origem e o caminho da URL resolvida com a base configurada antes de usar credenciais. Em escritas para a API, use `HttpXsrfTokenExtractor` também entre origens distintas, pois o interceptor nativo só inclui o cabeçalho na mesma origem. Exclua pré-CSRF, login e refresh da recuperação automática.
 - Antes de enviar uma chamada protegida, capture `const renewed = authSession.sessionRenewed();`. O contrato exige `code: ErrorCode | null`. Apenas 401 com `ACCESS_TOKEN_INVALID` permite repetir a chamada. Um código nulo não identifica uma credencial inválida. Se o símbolo mudou, repita diretamente. Se permanece igual, aguarde o refresh compartilhado. Encaminhe a repetição por `next` uma única vez, sem reinscrever o tratamento do erro.
 - No repository global, mantenha `refreshInFlight$` durante a operação. Use `shareReplay({ bufferSize: 1, refCount: false })` para compartilhar a resposta mesmo se um consumidor desistir. Aplique `takeUntil(sessionEnded$)` e `finalize` antes do compartilhamento para cancelar a origem ao encerrar a sessão e liberar a referência uma única vez. Chame `renewSession()` apenas no sucesso.
 - Na renovação, apenas 401 com `REFRESH_TOKEN_INVALID` encerra a sessão. Na revogação, preserve a renovação e a repetição pelo interceptor. Em `revoke()`, trate qualquer HTTP 401 recebido como sucesso, com ou sem código. Propague os demais erros sem limpar a sessão. Mantenha `takeLast(1)` antes de `clearSession()` para aguardar a conclusão e preservar o cancelamento sem emissão.

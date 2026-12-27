@@ -1,4 +1,4 @@
-import type { HttpInterceptorFn } from '@angular/common/http';
+import { HttpXsrfTokenExtractor, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, takeUntil, throwError } from 'rxjs';
 
@@ -11,7 +11,8 @@ import { AuthSession } from '../services/auth-session';
 const PUBLIC_PATHS = ['/auth/login', '/auth/refresh', '/auth/csrf'];
 
 /**
- * Restringe credenciais à API de mesma origem e recupera apenas rejeições do access token.
+ * Restringe cookies e o cabeçalho CSRF à origem e ao caminho da API configurada.
+ * Nas escritas entre origens, o extrator do Angular lê apenas o cookie público de CSRF.
  * Se outra chamada renovou a sessão durante a espera, reutiliza as credenciais atuais.
  * Caso contrário, aguarda a renovação compartilhada antes de repetir a chamada.
  * A repetição usa o próximo interceptor diretamente e não passa novamente pelo tratamento do 401.
@@ -23,9 +24,9 @@ const PUBLIC_PATHS = ['/auth/login', '/auth/refresh', '/auth/csrf'];
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const url = new URL(request.url, document.baseURI);
-  const base = environment.apiBaseUrl;
+  const base = new URL(environment.apiBaseUrl, document.baseURI);
 
-  if (url.origin !== location.origin || !url.pathname.startsWith(base + '/')) {
+  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname + '/')) {
     return next(
       request.clone({
         withCredentials: false,
@@ -35,8 +36,17 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     );
   }
 
-  const authenticated = request.clone({ withCredentials: true, redirect: 'error' });
-  const path = url.pathname.slice(base.length).replace(/\/+$/, '').toLowerCase();
+  // O interceptor XSRF nativo não acrescenta o cabeçalho entre origens distintas.
+  const isWrite = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+  const token = isWrite ? inject(HttpXsrfTokenExtractor).getToken() : null;
+
+  const authenticated = request.clone({
+    withCredentials: true,
+    redirect: 'error',
+    headers: token ? request.headers.set('X-XSRF-TOKEN', token) : request.headers,
+  });
+
+  const path = url.pathname.slice(base.pathname.length).replace(/\/+$/, '').toLowerCase();
 
   if (PUBLIC_PATHS.includes(path)) {
     return next(authenticated);

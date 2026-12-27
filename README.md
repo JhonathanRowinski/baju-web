@@ -10,14 +10,16 @@ Use Node.js compatível com o Angular CLI 22.0.8 instalado pelo arquivo de lock 
 
 ### Instalação das dependências e execução local
 
+O desenvolvimento usa HTTPS em `localhost`. Mantenha `baju-web` e `baju-api` lado a lado. O Angular usa o certificado local confiável e a chave já configurados em `../baju-api/.certs/localhost.crt` e `../baju-api/.certs/localhost.key`. Se estiverem em outro local, informe os caminhos com `npm start -- --ssl-cert <certificado> --ssl-key <chave>`. Não publique a chave.
+
+Inicie a API com `CORS_ORIGINS=https://localhost:4200` e reinicie os dois servidores após alterar a configuração.
+
 ```sh
 npm ci
 npm start
 ```
 
-Acesse `http://localhost:4200/`.
-
-Para testar o login com o backend local, execute a API em `https://localhost:3000`. O servidor de desenvolvimento encaminha as requisições de `/api/**` conforme `proxy.config.dev.json`.
+Acesse `https://localhost:4200/`. O navegador se comunica diretamente com `https://localhost:3000/api`. Use `localhost` em ambos os endereços para compartilhar os cookies entre as portas.
 
 ### Build e testes
 
@@ -134,12 +136,12 @@ Não armazene senhas, tokens, chaves privadas ou outros segredos nesses arquivos
 
 ## Fluxo de autenticação
 
-O Angular usa URLs relativas a `/api`. Em desenvolvimento, o proxy encaminha essas chamadas para `https://localhost:3000`. Em produção, publique a API no mesmo host HTTPS sob `/api`, sem redirecionamento externo. Configure `CSRF_SIGNING_KEY` na API antes de iniciar os projetos.
+A URL base vem de `environment.apiBaseUrl`, sem barra final. Em desenvolvimento, `src/environments/environment.dev.ts` define a URL absoluta da API. Em produção, `src/environments/environment.ts` mantém `/api` na origem da aplicação. Configure `CSRF_SIGNING_KEY` na API antes de iniciar os projetos.
 
 1. O inicializador em `app.config.ts` aguarda `GET /api/auth/session`. A resposta `204 No Content` confirma a sessão sem exigir um corpo JSON. Se uma falha de rede, servidor ou CSRF impedir a verificação, `AuthSession` mantém o estado `unverified` e a aplicação orienta o usuário a recarregar a página.
 2. Em chamadas protegidas, apenas um 401 com `ACCESS_TOKEN_INVALID` aciona a renovação. O `AuthRepository` compartilha uma única chamada a `POST /api/auth/refresh` por vez na aba. Se o acesso já foi renovado durante a chamada, o interceptor aproveita essa renovação. Cada chamada pode ser repetida uma vez.
 3. Se a renovação retornar 401 com `REFRESH_TOKEN_INVALID`, o repository chama `clearSession()`. O `AppComponent` redireciona para `/login` apenas quando a rota ativa está protegida pelo `authGuard`. Durante a inicialização, o guard decide a rota após a consulta. O encerramento da sessão cancela chamadas protegidas pendentes.
-4. No login, o repository usa `switchMap` para enviar `POST /api/auth/login` após o sucesso de `GET /api/auth/csrf`. O HttpClient copia o cookie legível `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN` nas escritas. O servidor substitui o token temporário ao autenticar. O `LoginHandler` confirma a sessão antes da navegação.
+4. No login, o repository usa `switchMap` para enviar `POST /api/auth/login` após o sucesso de `GET /api/auth/csrf`. O interceptor valida a origem e o caminho da API antes de habilitar credenciais. Nas escritas, usa `HttpXsrfTokenExtractor` para copiar o cookie legível `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN`, inclusive entre portas distintas. O servidor substitui o token temporário ao autenticar. O `LoginHandler` confirma a sessão antes da navegação.
 5. A ação **Sair** chama `AuthRepository.revoke()`. A requisição protegida `POST /api/auth/logout` segue as mesmas regras de renovação e repetição. Após o tratamento do interceptor, sucesso ou qualquer HTTP 401 encerra a sessão local, independentemente do código de erro. Outras falhas preservam a sessão e são propagadas. As páginas usam `exhaustMap` para ignorar novos envios enquanto a entrada ou a saída está em andamento.
 
 O navegador administra os cookies HttpOnly. O contrato de erro inclui `statusCode`, `code`, `message` e `detail`. Os campos `code` e `detail` podem ser nulos. A API sempre envia `code` com um valor de `ErrorCode` ou `null`. Credenciais inválidas (`INVALID_CREDENTIALS`), respostas 401 com `code: null` e 403 com `CSRF_TOKEN_INVALID` não disparam renovação nem logout pelo interceptor. A aplicação não tenta recuperar CSRF automaticamente.

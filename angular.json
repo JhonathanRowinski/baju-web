@@ -70,7 +70,9 @@
             },
             "development": {
               "buildTarget": "baju-web:build:development",
-              "proxyConfig": "proxy.config.dev.json"
+              "ssl": true,
+              "sslCert": "../baju-api/.certs/localhost.crt",
+              "sslKey": "../baju-api/.certs/localhost.key"
             }
           },
           "defaultConfiguration": "development"
