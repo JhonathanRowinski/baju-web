@@ -1,11 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, finalize, Subject } from 'rxjs';
+
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { LoginHandler } from '../../handlers/login.handler';
-import type { LoginCredentialsModel } from '../../models/login-credentials.model';
 import { LoginArtComponent } from '../../components/login-art/login-art.component';
 import { LoginFormComponent } from '../../components/login-form/login-form.component';
+import { LoginHandler } from '../../handlers/login.handler';
+import type { LoginCredentialsModel } from '../../models/login-credentials.model';
 
 /**
  * Coordena a autenticação e o retorno visual no componente de página do login.
@@ -20,9 +22,14 @@ import { LoginFormComponent } from '../../components/login-form/login-form.compo
   styleUrl: './login.page.scss',
 })
 export class LoginPageComponent {
+  /** Confirma a sessão antes de liberar a navegação. */
   private readonly loginHandler = inject(LoginHandler);
 
+  /** Conduz o usuário à página inicial após a autenticação. */
   private readonly router = inject(Router);
+
+  /** Recebe as credenciais validadas a cada tentativa de entrada. */
+  private readonly loginRequests = new Subject<LoginCredentialsModel>();
 
   /** Indica se o formulário deve exibir o carregamento e bloquear um novo envio. */
   public readonly isSubmittingLogin = signal(false);
@@ -31,31 +38,38 @@ export class LoginPageComponent {
   public readonly loginErrorMessage = signal<string | null>(null);
 
   /**
-   * Inicia a autenticação, atualiza o estado de carregamento e trata o resultado.
+   * Ignora novos envios desde o início do pré-CSRF até o término do login.
+   * O tratamento de erro interno permite outra tentativa sem recriar a página.
+   */
+  constructor() {
+    this.loginRequests
+      .pipe(
+        exhaustMap((credentials) => {
+          this.isSubmittingLogin.set(true);
+          this.loginErrorMessage.set(null);
+
+          return this.loginHandler.authenticate(credentials)
+            .pipe(
+              catchError(() => {
+                this.loginErrorMessage.set('Não foi possível entrar. Tente novamente.');
+                return EMPTY;
+              }),
+              finalize(() => this.isSubmittingLogin.set(false)),
+            );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        void this.router.navigateByUrl('/');
+      });
+  }
+
+  /**
+   * Encaminha a tentativa de login validada pelo formulário.
    *
-   * Descarta novos envios enquanto a requisição está em andamento. Ao obter sucesso, navega para
-   * a rota inicial. Em caso de falha, exibe a mensagem geral de autenticação.
-   *
-   * @param credentials - E-mail e senha emitidos pelo formulário após a validação local.
+   * @param credentials E-mail e senha enviados pelo usuário.
    */
   public onLoginRequested(credentials: LoginCredentialsModel): void {
-    if (this.isSubmittingLogin()) {
-      return;
-    }
-
-    this.isSubmittingLogin.set(true);
-    this.loginErrorMessage.set(null);
-
-    this.loginHandler
-      .authenticate(credentials)
-      .pipe(finalize(() => this.isSubmittingLogin.set(false)))
-      .subscribe({
-        next: () => {
-          void this.router.navigateByUrl('/');
-        },
-        error: () => {
-          this.loginErrorMessage.set('Não foi possível entrar. Tente novamente.');
-        },
-      });
+    this.loginRequests.next(credentials);
   }
 }

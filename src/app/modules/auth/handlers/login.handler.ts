@@ -1,37 +1,34 @@
 import { Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-import { map } from 'rxjs';
-import type { AuthSessionModel } from '../../../core/models/auth-session.model';
-import type { LoginCredentialsModel } from '../models/login-credentials.model';
-import { AuthSessionState } from '../../../core/services/auth-session.state';
-import { AuthRepository } from '../../../data/auth/auth.repository';
+import { tap, type Observable } from 'rxjs';
 
-/**
- * Coordena o login no módulo de autenticação.
- *
- * Delega a requisição ao `AuthRepository` e registra a sessão para que a página possa
- * navegar após a autenticação.
- */
+import { AuthSession } from '../../../core/services/auth-session';
+import { AuthRepository } from '../../../data/auth/auth.repository';
+import type { LoginCredentialsModel } from '../models/login-credentials.model';
+
+/** Confirma a sessão em memória antes de a página navegar para a área autenticada. */
 @Injectable()
 export class LoginHandler {
+  /**
+   * Associa o fluxo de login ao estado consultado pelos guards.
+   *
+   * @param authRepository Coordena o pré-CSRF e o envio das credenciais.
+   * @param authSession Disponibiliza a confirmação de acesso aos guards.
+   */
   constructor(
     private readonly authRepository: AuthRepository,
-    private readonly authSessionState: AuthSessionState,
+    private readonly authSession: AuthSession,
   ) {}
 
   /**
-   * Encaminha as credenciais ao repository e registra os metadados recebidos antes de
-   * disponibilizar o resultado à página.
+   * Registra a sessão somente após a conclusão bem-sucedida das duas etapas do login.
    *
-   * @param credentials - Credenciais validadas pelo formulário de login.
-   * @returns Observable que emite os metadados após o registro da sessão ou propaga a falha da API.
+   * @param credentials Credenciais validadas pelo formulário.
+   * @returns Confirmação do acesso ou a falha propagada pelo repository.
    */
-  authenticate(credentials: LoginCredentialsModel): Observable<AuthSessionModel> {
-    return this.authRepository.login(credentials).pipe(
-      map((session) => {
-        this.authSessionState.setSession(session);
-        return session;
-      }),
-    );
+  authenticate(credentials: LoginCredentialsModel): Observable<void> {
+    return this.authRepository.login(credentials)
+      .pipe(
+        tap(() => this.authSession.setSession()),
+      );
   }
 }

@@ -1,6 +1,6 @@
 # AGENTS.md — Baju Web
 
-Manual técnico para agentes que atuam no frontend Angular do Baju. Aplica-se ao repositório `baju-web`, respeitando instruções mais específicas nos diretórios subordinados.
+Referência oficial de implementação e manutenção para agentes que atuam no frontend Angular do Baju. Aplica-se ao repositório `baju-web`, respeitando instruções mais específicas nos diretórios subordinados.
 
 ## 1. Diretrizes obrigatórias
 
@@ -25,7 +25,6 @@ Baju combina uma rede social profissional e um marketplace de serviços. A evolu
 | --- | --- |
 | Repositório frontend | `baju-web` |
 | Frontend | Angular, TypeScript, HTML e SCSS |
-| Backend | API ASP.NET Core, projeto separado |
 | Componentização e navegação | Standalone, Angular Router e lazy loading |
 | Formulários | Reactive Forms |
 | Comunicação HTTP | `HttpClient` e RxJS |
@@ -58,7 +57,7 @@ baju-web/
     │   │       └── auth-session.model.ts
     │   ├── data/auth/
     │   │   ├── dtos/
-    │   │   ├── auth.api.service.ts
+    │   │   ├── auth.service.ts
     │   │   └── auth.repository.ts
     │   ├── modules/auth/
     │   │   ├── auth.routes.ts
@@ -117,7 +116,7 @@ Não crie pastas vazias, arquivos de encaminhamento ou separações apenas para 
 - API service: concentra endpoints, métodos HTTP e opções de comunicação.
 - Mapeamento: realize na fronteira que conhece os dois formatos, sem classes mapper desnecessárias.
 
-Não crie interfaces para todos os repositories por padrão. Utilize interfaces ou `InjectionToken` somente quando houver necessidade concreta. Não controle navegação, estado visual ou validações de formulário nesta camada.
+Não crie interfaces para todos os repositories por padrão. Utilize interfaces ou `InjectionToken` somente quando houver necessidade concreta. Mantenha estado visual e validações de formulário nas páginas. Mantenha a navegação fora desta camada, inclusive no encerramento da sessão.
 
 ### 3.4. `core/` — infraestrutura transversal
 
@@ -180,13 +179,140 @@ Siga o formatador configurado (referência: dois espaços, aspas simples em Type
 | Constantes de rotas | `AUTH_ROUTES`, conforme convenção existente |
 | Arquivos e diretórios | kebab-case: `login.handler.ts` |
 | DTOs e models | `LoginRequestDTO`, `LoginCredentialsModel` |
-| Serviços e repositories | `AuthApiService`, `AuthRepository` |
+| Serviços e repositories | `AuthService`, `AuthRepository` |
 | Páginas | `login.page.ts`, `LoginPageComponent` |
 | Componentes | `input.component.ts`, `.html`, `.scss` |
 | Testes | `email.validator.spec.ts` |
 | Classes CSS | `.login-panel`, `.ds-button--compact` |
 
 Preserve aliases e nomes existentes. Utilize `import type` para tipos quando compatível; tokens de DI precisam existir em runtime.
+
+### 5.1. Nomes e intenção
+
+Nomeie a entidade pelo papel que desempenha. Use substantivos para dados, verbos para ações e perguntas de resposta booleana para condições. Por exemplo, `isRevoking` indica uma operação em andamento e `canSubmit` expressa permissão. Evite nomes como `flag`, `obj` e `processData` quando ocultarem essa diferença. Use `onLoginRequested` para receber o evento da interface e `authenticate` para executar a operação. Preserve a terminologia já adotada no módulo.
+
+### 5.2. Imports e dependências
+
+Agrupe primeiro Angular, depois RxJS e demais bibliotecas. Separe os imports locais com uma linha em branco. Organize os caminhos locais do escopo mais amplo até os arquivos vizinhos e ordene caminhos equivalentes alfabeticamente. Mantenha imports com efeitos colaterais na ordem necessária. Elimine símbolos sem uso e evite importar o mesmo módulo duas vezes.
+
+```typescript
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { exhaustMap, Subject, type Observable } from 'rxjs';
+
+import { LoginHandler } from '../../handlers/login.handler';
+import type { LoginCredentialsModel } from '../../models/login-credentials.model';
+```
+
+Use `type` para contratos apagados na compilação. Em `inject(Router)`, o token precisa existir em execução. Preserve o estilo de injeção usado na classe. Em construtores, declare cada dependência em sua própria linha com `private readonly` quando o uso for interno. Evite injetar o mesmo serviço no construtor e em um campo.
+
+### 5.3. Classes, blocos e formatação
+
+Declare constantes compartilhadas junto aos imports, antes do JSDoc da classe. Dentro da classe, agrupe dependências injetadas, estado privado, contratos públicos de leitura, construtor, métodos de ciclo de vida, ações públicas e auxiliares privados. Respeite a ordem de inicialização dos campos. Coloque o estado gravável antes de qualquer leitura derivada. Deixe o construtor responsável pela inicialização necessária à instância.
+
+Use dois espaços por nível, uma instrução por linha, aspas simples e ponto e vírgula em TypeScript. Separe por uma linha vazia a preparação dos dados, as saídas antecipadas e a operação principal. Não intercale linhas vazias entre argumentos ou operadores de uma mesma sequência curta. Quebre listas extensas após a abertura, alinhe os itens e feche no nível da chamada. Aplique o formatador apenas aos arquivos envolvidos.
+
+```typescript
+// Inadequado por misturar validação e efeito e duplicar a leitura.
+if (this.session() && this.session() === 'authenticated') { this.loadProfile(); }
+
+// Preferível dentro de um método dedicado à carga.
+if (this.session() !== 'authenticated') {
+  return;
+}
+
+this.loadProfile();
+```
+
+Extraia um método quando ele nomear uma decisão relevante, reduzir aninhamento complexo ou reunir comportamento repetido. Evite delegações que apenas renomeiam uma chamada sem definir um contrato de camada. Não crie um serviço para cada etapa de uma operação.
+
+### 5.4. Signals, Subjects e Observables
+
+Use `$` ao final de **toda variável ou propriedade que armazena um Observable**, inclusive local, privada ou opcional. Métodos mantêm o verbo sem sufixo, mesmo quando retornam Observable. Um Subject representa uma fonte imperativa de eventos e fica sem sufixo. Exponha sua visão de leitura com `asObservable()` quando houver consumidores externos. Signals graváveis, de leitura e derivados, valores emitidos, Promises e Subscriptions ficam sem `$`.
+
+```typescript
+/** Mantém a confirmação de acesso e publica o encerramento da sessão. */
+@Injectable({ providedIn: 'root' })
+export class SessionExample {
+  /** Restringe a alteração do estado à própria classe. */
+  private readonly authenticated = signal(false);
+
+  /** Recebe o evento após a atualização do estado. */
+  private readonly sessionEnded = new Subject<void>();
+
+  /** Permite consultar o acesso atual na interface. */
+  readonly isAuthenticated = this.authenticated.asReadonly();
+
+  /** Permite interromper chamadas ainda pendentes. */
+  readonly sessionEnded$ = this.sessionEnded.asObservable();
+
+  /** Invalida o acesso antes de notificar os consumidores. */
+  clearSession(): void {
+    this.authenticated.set(false);
+    this.sessionEnded.next();
+  }
+}
+```
+
+Evite `isAuthenticated$` para um Signal ou `sessionEnded$` para o próprio Subject. Leia um Signal com `()`. Testar a referência a um Observable em um `if` apenas verifica se o objeto existe. Use `computed` para derivar valores e `effect` para efeitos externos, como navegação. Não espelhe o mesmo estado em dois mecanismos reativos.
+
+### 5.5. Composição RxJS
+
+**Formatação obrigatória de `.pipe()`**
+
+Inicie cada `.pipe(` em uma nova linha, com dois espaços de recuo em relação à instrução que inicia o encadeamento. Alinhe as chamadas encadeadas no mesmo nível. Coloque cada operador em uma linha própria, com dois espaços de recuo em relação a `.pipe(`. Termine cada operador com vírgula, inclusive o último. Feche a chamada em uma linha separada, alinhada com `.pipe(`. Aplique a regra também a fluxos internos e chamadas com um único operador. Após usar o formatador, confira se essas quebras foram preservadas.
+
+```typescript
+return this.authService.revoke()
+  .pipe(
+    takeLast(1),
+    tap(() => this.authSession.clearSession()),
+  );
+```
+
+```typescript
+return this.authRepository.login(credentials)
+  .pipe(
+    tap(() => this.authSession.setSession()),
+  );
+```
+
+Escolha o operador pelo comportamento esperado durante a concorrência. Use `exhaustMap` para ignorar cliques durante uma operação completa, `switchMap` quando uma emissão substitui o trabalho anterior, `concatMap` para preservar a fila e `mergeMap` para tarefas independentes que podem ocorrer em paralelo. No login, a preparação do CSRF emite uma vez e o `switchMap` inicia a etapa dependente.
+
+```typescript
+// Inadequado porque cada clique abre uma inscrição concorrente.
+this.loginRequests.subscribe((credentials) => {
+  this.loginHandler.authenticate(credentials).subscribe();
+});
+
+// No construtor da página, o tratamento interno mantém os próximos envios ativos.
+const login$ = this.loginRequests
+  .pipe(
+    exhaustMap((credentials) => {
+      this.isSubmittingLogin.set(true);
+      this.loginErrorMessage.set(null);
+
+      return this.loginHandler.authenticate(credentials)
+        .pipe(
+          catchError(() => {
+            this.loginErrorMessage.set('Não foi possível entrar. Tente novamente.');
+            return EMPTY;
+          }),
+          finalize(() => this.isSubmittingLogin.set(false)),
+        );
+    }),
+    takeUntilDestroyed(),
+  );
+
+login$.subscribe(() => {
+  void this.router.navigateByUrl('/');
+});
+```
+
+Mantenha os operadores em ordem de execução. Use `tap` para efeitos que dependem do sucesso e `finalize` para limpeza também em erro ou cancelamento. Não converta falhas em sucesso. Use `EMPTY` apenas se o consumidor puder concluir sem valor e a falha já tiver tratamento definido. Ao propagar erros, preserve o erro original.
+
+Retorne o fluxo de serviços e repositories. Faça a inscrição na fronteira que consome o resultado. Posicione `takeUntilDestroyed()` após os operadores que abrem fluxos internos para encerrá-los junto com a página. Fora do contexto de injeção, passe o `DestroyRef` explicitamente. Para requisições compartilhadas, defina quem cancela a origem e quando a referência é liberada.
 
 ## 6. Esqueletos de código de referência
 
@@ -221,148 +347,32 @@ export interface LoginCredentialsModel {
 
 ### 6.2. API service
 
-```typescript
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-import type { LoginRequestDTO } from './dtos/login-request.dto';
-import type { LoginResponseDTO } from './dtos/login-response.dto';
-import { environment } from '../../../environments/environment';
-
-/**
- * Centraliza as requisições HTTP de autenticação utilizadas pelo repository.
- */
-@Injectable({ providedIn: 'root' })
-export class AuthApiService {
-  /** @param httpClient - Cliente HTTP utilizado na comunicação com a API. */
-  constructor(private readonly httpClient: HttpClient) {}
-
-  /**
-   * Envia as credenciais ao endpoint de login.
-   *
-   * Chamado pelo repository; executado quando o Observable recebe uma inscrição.
-   *
-   * @param loginRequestDTO - Credenciais no formato esperado pela API.
-   * @returns Observable que emite a resposta do endpoint de autenticação.
-   */
-  login(loginRequestDTO: LoginRequestDTO): Observable<LoginResponseDTO> {
-    return this.httpClient.post<LoginResponseDTO>(
-      `${environment.apiBaseUrl}/auth/login`,
-      loginRequestDTO,
-      // Utilize a política de credenciais efetivamente adotada pelo projeto.
-      { withCredentials: true },
-    );
-  }
-}
-```
-
-`withCredentials` ilustra comunicação por cookies entre origens. Se centralizado em interceptor, não duplique. Restrinja à origem confiável da API.
+Consulte [AuthService](src/app/data/auth/auth.service.ts). O serviço concentra os endpoints de sessão, login, renovação e logout. As opções de credenciais ficam no interceptor e o HttpClient envia o cabeçalho XSRF.
 
 ### 6.3. Repository
 
-```typescript
-import { Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-import { AuthApiService } from './auth.api.service';
-import type { LoginRequestDTO } from './dtos/login-request.dto';
-import type { LoginResponseDTO } from './dtos/login-response.dto';
-
-/** Disponibiliza à aplicação as operações de acesso a dados de autenticação. */
-@Injectable()
-export class AuthRepository {
-  /** @param authApiService - Serviço responsável pelo transporte HTTP. */
-  constructor(private readonly authApiService: AuthApiService) {}
-
-  /**
-   * Encaminha ao serviço de API a solicitação de autenticação,
-   * ocultando dos consumidores os detalhes de transporte.
-   *
-   * @param loginRequestDTO - Credenciais formatadas para o contrato da API.
-   * @returns Observable que emite a resposta da autenticação.
-   */
-  login(loginRequestDTO: LoginRequestDTO): Observable<LoginResponseDTO> {
-    return this.authApiService.login(loginRequestDTO);
-  }
-}
-```
+Consulte [AuthRepository](src/app/data/auth/auth.repository.ts). Mantenha uma única instância global para compartilhar a renovação entre o inicializador e as rotas. O repository encadeia a preparação do CSRF e o login.
 
 ### 6.4. Handler de uma funcionalidade
 
-O handler pertence ao módulo que coordena a operação. O exemplo abaixo ilustra a combinação do repository com o serviço global de sessão. Os nomes `AuthSessionService` e `setSession`, seu caminho e os campos utilizados são ilustrativos: confira a API real da infraestrutura de sessão e preserve o mapeamento existente. Não crie um novo serviço de sessão nem altere o contrato do backend para reproduzir o exemplo.
-
-```typescript
-// modules/auth/handlers/login.handler.ts
-import { Injectable } from '@angular/core';
-import { tap } from 'rxjs';
-import type { Observable } from 'rxjs';
-import { AuthSessionService } from '../../../core/services/auth-session.service';
-import { AuthRepository } from '../../../data/auth/auth.repository';
-import type { LoginRequestDTO } from '../../../data/auth/dtos/login-request.dto';
-import type { LoginResponseDTO } from '../../../data/auth/dtos/login-response.dto';
-import type { LoginCredentialsModel } from '../models/login-credentials.model';
-
-/**
- * Coordena a autenticação e o estabelecimento da sessão do usuário.
- *
- * Integra o repository de autenticação ao serviço global de sessão,
- * mantendo essa coordenação fora do componente de formulário.
- */
-@Injectable()
-export class LoginHandler {
-  /**
-   * @param authRepository - Repository que disponibiliza a operação de login.
-   * @param authSessionService - Serviço responsável pelo estado da sessão.
-   */
-  constructor(
-    private readonly authRepository: AuthRepository,
-    private readonly authSessionService: AuthSessionService,
-  ) {}
-
-  /**
-   * Autentica as credenciais e estabelece a sessão após uma resposta válida.
-   *
-   * Chamado pelo formulário após sua validação, converte os dados para
-   * o contrato da API e delega o gerenciamento da sessão ao serviço global.
-   *
-   * @param credentials - Credenciais fornecidas pelo formulário consumidor.
-   * @returns Observable que emite o resultado após a atualização da sessão.
-   */
-  authenticate(credentials: LoginCredentialsModel): Observable<LoginResponseDTO> {
-    const loginRequestDTO: LoginRequestDTO = {
-      email: credentials.email,
-      password: credentials.password,
-    };
-
-    return this.authRepository.login(loginRequestDTO).pipe(
-      tap((response) => {
-        this.authSessionService.setSession({
-          accessTokenExpiresAtUtc: response.accessTokenExpiresAtUtc,
-          refreshTokenExpiresAtUtc: response.refreshTokenExpiresAtUtc,
-        });
-      }),
-    );
-  }
-}
-```
-
-Esse esqueleto pressupõe uma atualização síncrona da sessão. Se o contrato real for assíncrono, preserve a ordem do fluxo por composição adequada de Observables. Não capture falhas de autenticação como sucesso nem estabeleça sessão quando a operação falhar. Preserve a validação, os efeitos, o retorno e os providers existentes.
+Consulte o [LoginHandler](src/app/modules/auth/handlers/login.handler.ts). O handler envia as credenciais ao repository e confirma a sessão em AuthSession quando o login termina com sucesso. Preserve os erros das duas etapas.
 
 Para operações simples de outros módulos que não exigem coordenação, o componente pode chamar o método do repository diretamente. Não introduza um handler intermediário apenas para reproduzir o exemplo de login.
 
 ### 6.5. Rotas e escopo dos providers
 
 ```typescript
-import { Routes } from '@angular/router';
-import { LoginPageComponent } from './pages/login/login.page';
+import type { Routes } from '@angular/router';
+
 import { LoginHandler } from './handlers/login.handler';
-import { AuthRepository } from '../../data/auth/auth.repository';
+import { LoginPageComponent } from './pages/login/login.page';
 
 /** Rotas e dependências específicas da área de autenticação. */
 export const AUTH_ROUTES: Routes = [
   {
     path: '',
     component: LoginPageComponent,
-    providers: [LoginHandler, AuthRepository],
+    providers: [LoginHandler],
   },
 ];
 ```
@@ -380,15 +390,14 @@ Prefira providers no escopo necessário. Não registre outra instância de um se
 
 ## 7. Autenticação, sessão e HTTP
 
-Preserve a estratégia definida: tokens em cookies gerenciados pela API, metadados de expiração em UTC disponibilizados ao frontend. Confira os DTOs atuais de login e refresh; não confunda com autenticação Bearer armazenada pelo JavaScript.
+O inicializador aguarda a consulta de sessão. Uma confirmação HTTP 204 permite chamar `setSession()`. Preservar `unverified` em falhas transitórias mantém o aviso da aplicação sem antecipar uma decisão de acesso.
 
-- Login bem-sucedido: o `LoginHandler` coordena o estabelecimento da sessão por meio do serviço de `core/`; o fluxo de apresentação realiza o redirecionamento conforme a implementação existente. Não replique o gerenciamento de sessão dentro do componente de formulário.
-- Antes de requisição autenticada: se a sessão for inválida ou refresh token expirado, encerre a sessão local e encaminhe ao login. Se o access token expirar e o refresh for válido, renove antes de enviar a requisição; caso contrário, prossiga normalmente.
-- Atualize as datas após a renovação. Falha de refresh encerra a sessão conforme fluxo existente.
-- Compartilhe renovações em andamento quando aplicável; evite rotações concorrentes e recursão do interceptor nos endpoints de autenticação.
-- Compare datas UTC como instantes e trate valores inválidos. A API continua sendo a autoridade de autenticação e autorização.
-- Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Restrinja credenciais à origem confiável; preserve políticas CORS, cookies e CSRF acordadas com o backend.
-- Centralize HTTP transversal em interceptors e controle de navegação em guards. Guards não substituem autorização no servidor. Não implemente refresh em cada página.
+- O `AuthService` executa HTTP. O `AuthRepository` coordena as operações e não injeta o Router. O `LoginHandler` confirma o acesso após o login. A página controla envio, mensagens e navegação de sucesso.
+- Preserve cookies HttpOnly, CORS e a configuração XSRF do HttpClient. Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Restrinja credenciais à origem confiável. Exclua pré-CSRF, login e refresh da recuperação automática.
+- Antes de enviar uma chamada protegida, capture `const renewed = authSession.sessionRenewed();`. O contrato exige `code: ErrorCode | null`. Apenas 401 com `ACCESS_TOKEN_INVALID` permite repetir a chamada. Um código nulo não identifica uma credencial inválida. Se o símbolo mudou, repita diretamente. Se permanece igual, aguarde o refresh compartilhado. Encaminhe a repetição por `next` uma única vez, sem reinscrever o tratamento do erro.
+- No repository global, mantenha `refreshInFlight$` durante a operação. Use `shareReplay({ bufferSize: 1, refCount: false })` para compartilhar a resposta mesmo se um consumidor desistir. Aplique `takeUntil(sessionEnded$)` e `finalize` antes do compartilhamento para cancelar a origem ao encerrar a sessão e liberar a referência uma única vez. Chame `renewSession()` apenas no sucesso.
+- Na renovação, apenas 401 com `REFRESH_TOKEN_INVALID` encerra a sessão. Na revogação, preserve a renovação e a repetição pelo interceptor. Em `revoke()`, trate qualquer HTTP 401 recebido como sucesso, com ou sem código. Propague os demais erros sem limpar a sessão. Mantenha `takeLast(1)` antes de `clearSession()` para aguardar a conclusão e preservar o cancelamento sem emissão.
+- O `AuthSession` mantém o estado e notifica cancelamentos. Os guards decidem a entrada nas rotas. O efeito do `AppComponent` aguarda o fim da navegação e redireciona somente em `unauthenticated` quando a rota ativa ou um ancestral usa `authGuard`. Preserve as rotas públicas. Não replique essa decisão nas páginas.
 
 ## 8. Angular, formulários e componentes compartilhados
 
@@ -572,36 +581,36 @@ Classe/componente:
  */
 ```
 
-Propriedade com relevância no fluxo:
+Consulte o [AuthRepository](src/app/data/auth/auth.repository.ts) para exemplos de documentação da renovação concorrente.
+
+Evite `/** Realiza o login. */` para um handler relevante ou `// Define true.` antes de uma atribuição. Explique a decisão, por exemplo: `// Compartilha a renovação entre requisições rejeitadas na mesma sessão.` Não documente como fato um efeito que o código não realiza.
+
+Documente cada contrato pela perspectiva do consumidor. Em classes, identifique a responsabilidade e a colaboração com outras camadas. Em interfaces, registre quem produz e consome os dados. Em propriedades e constantes, descreva a finalidade, a unidade, o valor inicial ou o significado de ausência quando pertinente. Em métodos, explique o resultado, a ordem dos efeitos e o comportamento diante de erro ou cancelamento. Use um `@param` por argumento na ordem da assinatura.
 
 ```typescript
-/**
- * Data e horário de expiração do access token em UTC.
- * Utilizada para verificar a necessidade de renovação antes de uma
- * requisição autenticada.
- */
-accessTokenExpiresAtUtc: string;
-```
+/** Define o intervalo usado pela página para repetir uma consulta. */
+interface PollingOptions {
+  /** Tempo em milissegundos entre consultas. Zero desativa a repetição. */
+  intervalMs: number;
+}
 
-Função com contrato de retorno:
-
-```typescript
 /**
- * Verifica se o instante de expiração informado ainda é válido.
+ * Converte a preferência de atualização para a unidade usada pelo temporizador.
  *
- * Utilizado no fluxo de sessão para impedir o envio de requisições
- * que dependam de credenciais já expiradas.
- *
- * @param expiresAtUtc - Data e horário de expiração em UTC.
- * @returns `true` quando a data é válida e ainda não foi atingida.
+ * @param seconds Intervalo em segundos informado na tela de preferências.
+ * @returns Configuração da consulta, com repetição desativada quando o intervalo é zero.
+ * @throws RangeError Quando o intervalo é negativo ou não é finito.
  */
-function isExpirationValid(expiresAtUtc: string): boolean {
-  const expiresAt = Date.parse(expiresAtUtc);
-  return Number.isFinite(expiresAt) && Date.now() < expiresAt;
+function createPollingOptions(seconds: number): PollingOptions {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    throw new RangeError('Intervalo inválido.');
+  }
+
+  return { intervalMs: seconds * 1000 };
 }
 ```
 
-Evite `/** Realiza o login. */` para um handler relevante ou `// Define true.` antes de uma atribuição. Explique a decisão, por exemplo: `// Renova a sessão antes de encaminhar a requisição autenticada.` Não documente como fato um efeito que o código não realiza.
+Em métodos reativos, documente o que é emitido, se o fluxo pode concluir sem emitir e quais erros seguem para o assinante. Reserve `@throws` para lançamentos síncronos. Um comentário interno deve preservar uma decisão que a leitura isolada do código não explica. Antes de `takeLast(1)` na revogação, por exemplo, explique que a conclusão evita cancelar a própria chamada. Remova comentários que apenas leem o nome do operador ou descrevem uma versão anterior.
 
 ### 11.3. SCSS e demais arquivos
 
@@ -651,6 +660,19 @@ Adapte o exemplo ao runner real. Preserve descrições executáveis dos testes; 
 7. Informe alterações, decisões, arquivos, verificações realizadas, falhas e limitações. Não faça commit ou push sem solicitação.
 
 Considere a tarefa concluída quando atende ao requisito, preserva comportamentos alheios ao escopo e segue este manual. Se uma necessidade concreta conflitar com o padrão, não estabeleça uma nova convenção silenciosamente: explique a decisão e preserve a menor alteração necessária.
+
+### 13.1. Checklist obrigatório de revisão
+
+Antes de concluir, confira cada item aplicável e registre na entrega qualquer verificação que não pôde executar.
+
+- [ ] Comparei o estado inicial e final do Git, incluindo arquivos novos, e preservei as alterações manuais.
+- [ ] Conferi contratos e consumidores, responsabilidades de cada camada, escopo dos providers e ausência de dependências desnecessárias.
+- [ ] Revisei nomes em inglês, sufixos de Observables, visibilidade, ordem de inicialização, imports, indentação e quebras de linha.
+- [ ] Verifiquei sucesso, erro, cancelamento, concorrência e descarte de inscrições. Para autenticação, conferi também 401 tardio, renovação única, encerramento e navegação pública e protegida.
+- [ ] Conferi acessibilidade, responsividade, temas e componentes compartilhados nas telas afetadas.
+- [ ] Revisei JSDoc, comentários, exemplos e referências, incluindo parâmetros, retornos e exceções reais.
+- [ ] Executei os testes pertinentes e o build, verifiquei o resultado de cada comando e revisei o diff final.
+- [ ] Informei mudanças, decisões e limitações sem publicar alterações sem autorização.
 
 ## 14. Padrão de commits
 

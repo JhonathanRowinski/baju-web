@@ -1,105 +1,68 @@
-import {
-  HttpErrorResponse,
-  HttpInterceptorFn,
-} from '@angular/common/http';
+import type { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
-import {
-  catchError,
-  finalize,
-  Observable,
-  shareReplay,
-  switchMap,
-  tap,
-  throwError,
-} from 'rxjs';
-import type { AuthSessionModel } from '../models/auth-session.model';
-import { AuthApiService } from '../../data/auth/auth.api.service';
-import { environment } from '../../../environments/environment';
-import { AuthSessionState } from '../services/auth-session.state';
+import { catchError, switchMap, takeUntil, throwError } from 'rxjs';
 
-/** Renovação compartilhada pelas requisições concorrentes desta instância da aplicação. */
-let refreshInFlight$: Observable<AuthSessionModel> | null = null;
+import { environment } from '../../../environments/environment';
+import { AuthRepository } from '../../data/auth/auth.repository';
+import { ErrorCode, isTokenError } from '../models/error-response.model';
+import { AuthSession } from '../services/auth-session';
+
+/** Operações que não dependem do access token e não devem iniciar outra renovação. */
+const PUBLIC_PATHS = ['/auth/login', '/auth/refresh', '/auth/csrf'];
 
 /**
- * Encaminha requisições da API com credenciais e coordena a renovação do access token expirado.
+ * Restringe credenciais à API de mesma origem e recupera apenas rejeições do access token.
+ * Se outra chamada renovou a sessão durante a espera, reutiliza as credenciais atuais.
+ * Caso contrário, aguarda a renovação compartilhada antes de repetir a chamada.
+ * A repetição usa o próximo interceptor diretamente e não passa novamente pelo tratamento do 401.
  *
- * As requisições de login e renovação seguem direto para o próximo interceptor, o que evita
- * recursão. Quando a renovação falha ou o refresh token está expirado, limpa a sessão
- * local e navega para `/login`.
- *
- * @param request - Requisição HTTP recebida pelo interceptor.
- * @param next - Próximo interceptor ou transporte HTTP.
- * @returns Observable da requisição encaminhada ou da falha de autenticação.
+ * @param request Requisição original do HttpClient.
+ * @param next Encaminha a operação pelos demais interceptores.
+ * @returns Eventos da chamada ou de sua única repetição, até o encerramento da sessão. Outras falhas
+ *   são propagadas pelo canal de erro do Observable.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const authSessionState = inject(AuthSessionState);
-  const authApiService = inject(AuthApiService);
-  const router = inject(Router);
+  const url = new URL(request.url, document.baseURI);
+  const base = environment.apiBaseUrl;
 
-  const isApiRequest = request.url.startsWith(environment.apiBaseUrl);
-
-  if (!isApiRequest) {
-    return next(request);
-  }
-
-  /** Solicita ao navegador o envio das credenciais, incluindo os cookies de autenticação. */
-  const authenticatedRequest = request.clone({ withCredentials: true });
-
-  if (isAuthenticationEndpoint(request.url, 'login', 'refresh')) {
-    return next(authenticatedRequest);
-  }
-
-  if (!authSessionState.hasSession() || !authSessionState.isAccessTokenExpired()) {
-    return next(authenticatedRequest);
-  }
-
-  if (authSessionState.isRefreshTokenExpired()) {
-    authSessionState.clearSession();
-    void router.navigate(['/login']);
-
-    return throwError(
-      () => new HttpErrorResponse({ status: 401, statusText: 'Unauthorized' })
+  if (url.origin !== location.origin || !url.pathname.startsWith(base + '/')) {
+    return next(
+      request.clone({
+        withCredentials: false,
+        credentials: 'omit',
+        headers: request.headers.delete('X-XSRF-TOKEN'),
+      }),
     );
   }
 
-  if (!refreshInFlight$) {
-    refreshInFlight$ = authApiService.refresh().pipe(
-      tap((session) => authSessionState.setSession(session)),
+  const authenticated = request.clone({ withCredentials: true, redirect: 'error' });
+  const path = url.pathname.slice(base.length).replace(/\/+$/, '').toLowerCase();
+
+  if (PUBLIC_PATHS.includes(path)) {
+    return next(authenticated);
+  }
+
+  const authSession = inject(AuthSession);
+  const authRepository = inject(AuthRepository);
+
+  const renewed = authSession.sessionRenewed();
+
+  return next(authenticated)
+    .pipe(
       catchError((error: unknown) => {
-        authSessionState.clearSession();
-        void router.navigate(['/login']);
+        if (!isTokenError(error, ErrorCode.ACCESS_TOKEN_INVALID)) {
+          return throwError(() => error);
+        }
 
-        return throwError(() => error);
+        if (renewed !== authSession.sessionRenewed()) {
+          return next(authenticated);
+        }
+
+        return authRepository.refresh()
+          .pipe(
+            switchMap(() => next(authenticated)),
+          );
       }),
-      finalize(() => {
-        refreshInFlight$ = null;
-      }),
-      shareReplay({ bufferSize: 1, refCount: false })
+      takeUntil(authSession.sessionEnded$),
     );
-  }
-
-  return refreshInFlight$.pipe(
-    switchMap(() => next(authenticatedRequest))
-  );
 };
-
-/**
- * Identifica os endpoints de autenticação que podem seguir sem checagem de expiração.
- *
- * @param url - URL recebida pelo interceptor. A comparação ignora a consulta e a barra final.
- * @param endpoints - Nomes dos endpoints comparados sob o prefixo de autenticação da API.
- * @returns `true` quando o caminho corresponde a um dos endpoints informados.
- */
-function isAuthenticationEndpoint(
-  url: string,
-  ...endpoints: string[]
-): boolean {
-  const requestPath = url.split('?')[0].replace(/\/$/, '');
-
-  return endpoints.some((endpoint) => {
-    const endpointPath = `${environment.apiBaseUrl}/auth/${endpoint}`;
-
-    return requestPath === endpointPath;
-  });
-}

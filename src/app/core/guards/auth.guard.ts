@@ -1,22 +1,35 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthSessionState } from '../services/auth-session.state';
+import { AuthSession } from '../services/auth-session';
 
 /**
- * Verifica se os metadados da sessão permitem abrir uma rota protegida.
+ * Restringe o acesso às rotas protegidas aos usuários cuja
+ * sessão foi confirmada pela API.
  *
- * Limpa o estado local se a sessão estiver ausente ou se o refresh token estiver expirado.
- *
- * @returns `true` para liberar a rota ou uma `UrlTree` que redireciona para `/login`.
+ * Redireciona usuários não autenticados para o login e bloqueia
+ * a navegação enquanto a validade da sessão for indeterminada.
  */
 export const authGuard: CanActivateFn = () => {
-  const authSessionState = inject(AuthSessionState);
+  const session = inject(AuthSession).currentSession();
   const router = inject(Router);
 
-  if (!authSessionState.hasSession() || authSessionState.isRefreshTokenExpired()) {
-    authSessionState.clearSession();
-
+  if (session === 'unauthenticated') {
     return router.createUrlTree(['/login']);
+  }
+
+  return session === 'authenticated';
+};
+
+/**
+ * Impede que usuários autenticados acessem a página de login,
+ * redirecionando-os para a página inicial da aplicação.
+ */
+export const loginGuard: CanActivateFn = () => {
+  const session = inject(AuthSession).currentSession();
+  const router = inject(Router);
+
+  if (session === 'authenticated') {
+    return router.createUrlTree(['/']);
   }
 
   return true;

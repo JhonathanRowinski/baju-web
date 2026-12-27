@@ -1,1 +1,7 @@
 <p>home page works!</p>
+@if (revokeError()) {
+  <p role="alert">{{ revokeError() }}</p>
+}
+<button app-button type="button" [loading]="isRevoking()" (click)="onRevokeRequested()">
+  {{ isRevoking() ? 'Saindo…' : 'Sair' }}
+</button>

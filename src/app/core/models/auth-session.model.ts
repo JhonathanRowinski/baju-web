@@ -1,12 +1,9 @@
 /**
- * Representa os horários de expiração usados pela aplicação para gerenciar a sessão.
+ * Representa o estado de autenticação do usuário no frontend,
+ * determinado a partir da validação da sessão pela API.
  *
- * O interceptor e o guard consultam esses metadados. Os tokens ficam em cookies `HttpOnly`.
+ * - unverified: a sessão ainda não foi verificada.
+ * - authenticated: a API confirmou uma sessão válida.
+ * - unauthenticated: não existe uma sessão válida ou recuperável.
  */
-export interface AuthSessionModel {
-  /** Expiração do access token em UTC, usada pelo interceptor para decidir quando renová-lo. */
-  accessTokenExpiresAtUtc: string;
-
-  /** Expiração do refresh token em UTC, usada para verificar se a sessão pode ser renovada. */
-  refreshTokenExpiresAtUtc: string;
-}
+export type AuthSessionModel = 'unverified' | 'authenticated' | 'unauthenticated';

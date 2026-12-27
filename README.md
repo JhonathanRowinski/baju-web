@@ -17,7 +17,7 @@ npm start
 
 Acesse `http://localhost:4200/`.
 
-Para testar o login com o backend local, execute a API em `https://localhost:7219`. O servidor de desenvolvimento encaminha as requisições de `/api/**` conforme `proxy.config.dev.json`.
+Para testar o login com o backend local, execute a API em `https://localhost:3000`. O servidor de desenvolvimento encaminha as requisições de `/api/**` conforme `proxy.config.dev.json`.
 
 ### Build e testes
 
@@ -55,7 +55,7 @@ src/
 │   ├── data/
 │   │   └── auth/
 │   │       ├── dtos/
-│   │       ├── auth.api.service.ts
+│   │       ├── auth.service.ts
 │   │       └── auth.repository.ts
 │   ├── modules/
 │   │   └── auth/
@@ -134,29 +134,17 @@ Não armazene senhas, tokens, chaves privadas ou outros segredos nesses arquivos
 
 ## Fluxo de autenticação
 
-1. `LoginFormComponent` cria o grupo de Reactive Forms e valida o e-mail e a senha usando o input compartilhado. O `emailValidator` complementa a validação do Angular com uma extensão final de domínio de pelo menos duas letras ASCII. `Validators.required` verifica a obrigatoriedade.
+O Angular usa URLs relativas a `/api`. Em desenvolvimento, o proxy encaminha essas chamadas para `https://localhost:3000`. Em produção, publique a API no mesmo host HTTPS sob `/api`, sem redirecionamento externo. Configure `CSRF_SIGNING_KEY` na API antes de iniciar os projetos.
 
-2. `LoginPageComponent` recebe as credenciais válidas e aciona `LoginHandler`. O handler encaminha o login a `AuthRepository`, que chama `AuthApiService`. O serviço envia `POST /api/auth/login` e recebe as datas de expiração da sessão. A página navega para `/` após o registro da sessão. Em caso de erro, exibe uma mensagem geral acima do botão Entrar.
+1. O inicializador em `app.config.ts` aguarda `GET /api/auth/session`. A resposta `204 No Content` confirma a sessão sem exigir um corpo JSON. Se uma falha de rede, servidor ou CSRF impedir a verificação, `AuthSession` mantém o estado `unverified` e a aplicação orienta o usuário a recarregar a página.
+2. Em chamadas protegidas, apenas um 401 com `ACCESS_TOKEN_INVALID` aciona a renovação. O `AuthRepository` compartilha uma única chamada a `POST /api/auth/refresh` por vez na aba. Se o acesso já foi renovado durante a chamada, o interceptor aproveita essa renovação. Cada chamada pode ser repetida uma vez.
+3. Se a renovação retornar 401 com `REFRESH_TOKEN_INVALID`, o repository chama `clearSession()`. O `AppComponent` redireciona para `/login` apenas quando a rota ativa está protegida pelo `authGuard`. Durante a inicialização, o guard decide a rota após a consulta. O encerramento da sessão cancela chamadas protegidas pendentes.
+4. No login, o repository usa `switchMap` para enviar `POST /api/auth/login` após o sucesso de `GET /api/auth/csrf`. O HttpClient copia o cookie legível `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN` nas escritas. O servidor substitui o token temporário ao autenticar. O `LoginHandler` confirma a sessão antes da navegação.
+5. A ação **Sair** chama `AuthRepository.revoke()`. A requisição protegida `POST /api/auth/logout` segue as mesmas regras de renovação e repetição. Após o tratamento do interceptor, sucesso ou qualquer HTTP 401 encerra a sessão local, independentemente do código de erro. Outras falhas preservam a sessão e são propagadas. As páginas usam `exhaustMap` para ignorar novos envios enquanto a entrada ou a saída está em andamento.
 
-3. O backend utiliza cookies `HttpOnly` para os tokens de acesso e renovação. `AuthSessionState` mantém em memória e no `localStorage` apenas os metadados `accessTokenExpiresAtUtc` e `refreshTokenExpiresAtUtc`. O `authGuard` libera `/` quando existem metadados de sessão e a data de expiração do refresh token ainda não foi atingida. Caso contrário, limpa o estado local e redireciona para `/login`.
+O navegador administra os cookies HttpOnly. O contrato de erro inclui `statusCode`, `code`, `message` e `detail`. Os campos `code` e `detail` podem ser nulos. A API sempre envia `code` com um valor de `ErrorCode` ou `null`. Credenciais inválidas (`INVALID_CREDENTIALS`), respostas 401 com `code: null` e 403 com `CSRF_TOKEN_INVALID` não disparam renovação nem logout pelo interceptor. A aplicação não tenta recuperar CSRF automaticamente.
 
-4. `authInterceptor` encaminha as requisições da API com credenciais. Quando existe uma sessão e o access token expirou, o interceptor verifica se ainda é possível renovar a sessão. Requisições concorrentes compartilham a chamada a `POST /api/auth/refresh`. Quando a renovação é bem-sucedida, o interceptor registra as novas datas de expiração e encaminha as requisições pendentes.
-
-5. Em caso de falha na renovação ou expiração do refresh token nesse fluxo, o interceptor limpa o estado local e redireciona para `/login`. Os próprios endpoints de login e renovação passam pelo interceptor sem acionar a verificação de expiração.
-
-Há uma operação de revogação em `AuthRepository.logout()`, delegada a `POST /api/auth/logout`. As rotas e páginas atuais ainda não oferecem uma ação de logout.
-
-Google, Outlook, cadastro e recuperação de senha aparecem apenas como opções indisponíveis na interface.
-
-### Segurança e responsabilidades
-
-Os tokens de autenticação são gerenciados pelo backend por meio de cookies `HttpOnly`, sem armazenamento de seus valores no `localStorage` ou acesso direto pelo JavaScript da aplicação.
-
-Os metadados de expiração permitem ao frontend coordenar a navegação, o gerenciamento da sessão e a renovação dos tokens.
-
-O `authGuard` controla o acesso às rotas do frontend com base nesses metadados. Essa verificação não substitui a autenticação e a autorização realizadas pelo backend.
-
-A validação efetiva dos tokens, da validade da sessão e das permissões de acesso aos recursos é responsabilidade da API.
+Para verificar a integração, execute `npm test -- --watch=false` e `npm run build`. Com a API em execução, abra a aplicação em localhost, autentique-se e recarregue a página. Confira na aba de rede a consulta inicial e, após o vencimento do acesso, uma única renovação seguida da repetição da consulta.
 
 ## Design System e identidade visual
 
