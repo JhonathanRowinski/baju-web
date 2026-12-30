@@ -27,7 +27,7 @@
     [required]="isRequired()"
     [value]="value()"
     [attr.aria-invalid]="invalid() || !!error()"
-    [attr.aria-describedby]="error() ? inputId() + '-error' : null"
+    [attr.aria-describedby]="error() ? inputId() + '-error' : describedBy()"
     (input)="updateValue(field.value)"
   />
 

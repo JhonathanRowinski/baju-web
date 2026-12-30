@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import type { LoginRequestDTO } from './dtos/login-request.dto';
+import type { RegisterRequestDTO } from './dtos/register-request.dto';
 
 /**
  * Centraliza a comunicação com os endpoints de autenticação da API.
@@ -24,7 +25,7 @@ export class AuthService {
 
   /**
    * Solicita à API a inicialização da pré-sessão necessária
-   * para a proteção CSRF do fluxo de login.
+   * para a proteção CSRF do cadastro e do login.
    *
    * @returns Observable cuja resposta bem-sucedida confirma
    * a preparação ou a preservação dos cookies existentes.
@@ -43,6 +44,16 @@ export class AuthService {
    */
   session(): Observable<void> {
     return this.httpClient.get<void>(`${this.endpoint}/session`);
+  }
+
+  /**
+   * Envia o cadastro público sem iniciar uma sessão.
+   *
+   * @param request Nome e credenciais da nova conta.
+   * @returns Confirmação sem corpo ou a falha da operação.
+   */
+  register(request: RegisterRequestDTO): Observable<void> {
+    return this.httpClient.post<void>(`${this.endpoint}/register`, request);
   }
 
   /**

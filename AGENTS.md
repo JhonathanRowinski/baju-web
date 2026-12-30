@@ -63,15 +63,19 @@ baju-web/
     │   │   ├── auth.routes.ts
     │   │   ├── components/
     │   │   │   ├── login-art/
-    │   │   │   └── login-form/    # Reactive Forms no componente
+    │   │   │   ├── login-form/
+    │   │   │   └── register-form/
     │   │   ├── handlers/
-    │   │   │   └── login.handler.ts
+    │   │   │   ├── login.handler.ts
+    │   │   │   └── register.handler.ts
     │   │   ├── models/
-    │   │   │   └── login-credentials.model.ts
-    │   │   └── pages/login/      # .page.ts, .page.html, .page.scss
+    │   │   │   ├── login-credentials.model.ts
+    │   │   │   └── register-credentials.model.ts
+    │   │   └── containers/      # .container.ts, .container.html, .container.scss
     │   └── shared/
     │       ├── components/input/
-    │       └── validators/email.validator.ts
+    │       └── validators/
+    │           └── validation-patterns.ts
     ├── assets/                   # Conforme angular.json
     └── styles/
         ├── tokens/               # _tokens.scss, _themes.scss
@@ -94,6 +98,7 @@ Os diretórios abaixo são possibilidades de organização, não uma estrutura o
 
 | Diretório | Responsabilidade e critério de criação |
 | --- | --- |
+| `containers/` | Componentes que compartilham a estrutura visual entre rotas filhas, como o de autenticação. |
 | `pages/` | Páginas e pontos de entrada associados às rotas da funcionalidade. |
 | `components/` | Componentes visuais específicos do módulo. |
 | `handlers/` | Coordenação de operações com processamento ou efeitos relevantes que devem permanecer independentes da apresentação. |
@@ -143,7 +148,7 @@ Efeito de sessão no login:
 LoginHandler (modules/auth) → Serviço de sessão (core)
 ```
 
-A resposta percorre o caminho inverso; no login, o handler também coordena a atualização da sessão antes de disponibilizar o resultado ao consumidor. A apresentação continua responsável por estados visuais e navegação conforme o fluxo existente.
+A resposta percorre o caminho inverso; no login, o handler também coordena a atualização da sessão antes de disponibilizar o resultado ao consumidor. A página apresenta os estados dos handlers de login e cadastro.
 
 `core` oferece infraestrutura e `shared` recursos independentes; nenhum deles deve depender de módulos específicos. `data` não depende de `modules` e não assume responsabilidades visuais. Evite dependências circulares (inclusive entre `core` e `data`) e acesso direto da UI ao transporte. A separação por camadas é pragmática: não imponha uma nova organização de Clean Architecture ou inversão de dependências apenas por aderência teórica.
 
@@ -180,9 +185,10 @@ Siga o formatador configurado (referência: dois espaços, aspas simples em Type
 | Arquivos e diretórios | kebab-case: `login.handler.ts` |
 | DTOs e models | `LoginRequestDTO`, `LoginCredentialsModel` |
 | Serviços e repositories | `AuthService`, `AuthRepository` |
-| Páginas | `login.page.ts`, `LoginPageComponent` |
+| Páginas | `home.page.ts`, `HomePageComponent` |
+| Contêineres | `auth.container.ts`, `AuthContainerComponent` |
 | Componentes | `input.component.ts`, `.html`, `.scss` |
-| Testes | `email.validator.spec.ts` |
+| Testes | `validation-patterns.spec.ts` |
 | Classes CSS | `.login-panel`, `.ds-button--compact` |
 
 Preserve aliases e nomes existentes. Utilize `import type` para tipos quando compatível; tokens de DI precisam existir em runtime.
@@ -286,28 +292,13 @@ this.loginRequests.subscribe((credentials) => {
   this.loginHandler.authenticate(credentials).subscribe();
 });
 
-// No construtor da página, o tratamento interno mantém os próximos envios ativos.
-const login$ = this.loginRequests
+// O formulário limita os envios e o handler trata os efeitos da operação.
+this.loginRequests
   .pipe(
-    exhaustMap((credentials) => {
-      this.isSubmittingLogin.set(true);
-      this.loginErrorMessage.set(null);
-
-      return this.loginHandler.authenticate(credentials)
-        .pipe(
-          catchError(() => {
-            this.loginErrorMessage.set('Não foi possível entrar. Tente novamente.');
-            return EMPTY;
-          }),
-          finalize(() => this.isSubmittingLogin.set(false)),
-        );
-    }),
+    exhaustMap((credentials) => this.loginHandler.login(credentials)),
     takeUntilDestroyed(),
-  );
-
-login$.subscribe(() => {
-  void this.router.navigateByUrl('/');
-});
+  )
+  .subscribe();
 ```
 
 Mantenha os operadores em ordem de execução. Use `tap` para efeitos que dependem do sucesso e `finalize` para limpeza também em erro ou cancelamento. Não converta falhas em sucesso. Use `EMPTY` apenas se o consumidor puder concluir sem valor e a falha já tiver tratamento definido. Ao propagar erros, preserve o erro original.
@@ -347,11 +338,11 @@ export interface LoginCredentialsModel {
 
 ### 6.2. API service
 
-Consulte [AuthService](src/app/data/auth/auth.service.ts). O serviço concentra os endpoints de sessão, login, renovação e logout. Monte URLs a partir de `environment.apiBaseUrl`. O interceptor restringe credenciais e o cabeçalho XSRF à origem e ao caminho da API.
+Consulte [AuthService](src/app/data/auth/auth.service.ts). O serviço concentra os endpoints de sessão, cadastro, login, renovação e logout. Monte URLs a partir de `environment.apiBaseUrl`. O interceptor restringe credenciais e o cabeçalho XSRF à origem e ao caminho da API.
 
 ### 6.3. Repository
 
-Consulte [AuthRepository](src/app/data/auth/auth.repository.ts). Mantenha uma única instância global para compartilhar a renovação entre o inicializador e as rotas. O repository encadeia a preparação do CSRF e o login.
+Consulte [AuthRepository](src/app/data/auth/auth.repository.ts). Mantenha uma única instância global para compartilhar a renovação entre o inicializador e as rotas. O repository prepara o CSRF antes do cadastro e novamente antes do login.
 
 ### 6.4. Handler de uma funcionalidade
 
@@ -361,30 +352,7 @@ Para operações simples de outros módulos que não exigem coordenação, o com
 
 ### 6.5. Rotas e escopo dos providers
 
-```typescript
-import type { Routes } from '@angular/router';
-
-import { LoginHandler } from './handlers/login.handler';
-import { LoginPageComponent } from './pages/login/login.page';
-
-/** Rotas e dependências específicas da área de autenticação. */
-export const AUTH_ROUTES: Routes = [
-  {
-    path: '',
-    component: LoginPageComponent,
-    providers: [LoginHandler],
-  },
-];
-```
-
-```typescript
-// Exemplo de entrada nas rotas globais.
-{
-  path: 'login',
-  loadChildren: () =>
-    import('./modules/auth/auth.routes').then((m) => m.AUTH_ROUTES),
-}
-```
+As [rotas de autenticação](src/app/modules/auth/auth.routes.ts) são carregadas sob demanda pelas [rotas globais](src/app/app.routes.ts). O contêiner compartilhado fornece os handlers e exibe no `RouterOutlet` o formulário de `/login` ou `/cadastro`. O `loginGuard` impede o acesso de usuários já autenticados às duas rotas filhas.
 
 Prefira providers no escopo necessário. Não registre outra instância de um serviço global de sessão na página. Preserve guards, redirects e providers reais.
 
@@ -392,8 +360,8 @@ Prefira providers no escopo necessário. Não registre outra instância de um se
 
 O inicializador aguarda a consulta de sessão. Uma confirmação HTTP 204 permite chamar `setSession()`. Preservar `unverified` em falhas transitórias mantém o aviso da aplicação sem antecipar uma decisão de acesso.
 
-- O `AuthService` executa HTTP. O `AuthRepository` coordena as operações e não injeta o Router. O `LoginHandler` confirma o acesso após o login. A página controla envio, mensagens e navegação de sucesso.
-- Preserve cookies HttpOnly, CORS e a configuração XSRF do HttpClient. Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Compare a origem e o caminho da URL resolvida com a base configurada antes de usar credenciais. Em escritas para a API, use `HttpXsrfTokenExtractor` também entre origens distintas, pois o interceptor nativo só inclui o cabeçalho na mesma origem. Exclua pré-CSRF, login e refresh da recuperação automática.
+- O `AuthService` executa HTTP. O `AuthRepository` coordena as operações e não injeta o Router. O contêiner fornece `LoginHandler` e `RegisterHandler`. Cada formulário usa `exhaustMap` para ignorar envios repetidos. O `LoginHandler` confirma o acesso e navega após o login. O `RegisterHandler` solicita o cadastro e aciona o login somente após a criação da conta. Se o login automático falhar, apresenta a entrada manual com a confirmação da criação.
+- Preserve cookies HttpOnly, CORS e a configuração XSRF do HttpClient. Não leia cookies HttpOnly via JavaScript nem grave tokens em storage, logs ou URLs. Compare a origem e o caminho da URL resolvida com a base configurada antes de usar credenciais. Em escritas para a API, use `HttpXsrfTokenExtractor` também entre origens distintas, pois o interceptor nativo só inclui o cabeçalho na mesma origem. Exclua pré-CSRF, cadastro, login e refresh da recuperação automática.
 - Antes de enviar uma chamada protegida, capture `const renewed = authSession.sessionRenewed();`. O contrato exige `code: ErrorCode | null`. Apenas 401 com `ACCESS_TOKEN_INVALID` permite repetir a chamada. Um código nulo não identifica uma credencial inválida. Se o símbolo mudou, repita diretamente. Se permanece igual, aguarde o refresh compartilhado. Encaminhe a repetição por `next` uma única vez, sem reinscrever o tratamento do erro.
 - No repository global, mantenha `refreshInFlight$` durante a operação. Use `shareReplay({ bufferSize: 1, refCount: false })` para compartilhar a resposta mesmo se um consumidor desistir. Aplique `takeUntil(sessionEnded$)` e `finalize` antes do compartilhamento para cancelar a origem ao encerrar a sessão e liberar a referência uma única vez. Chame `renewSession()` apenas no sucesso.
 - Na renovação, apenas 401 com `REFRESH_TOKEN_INVALID` encerra a sessão. Na revogação, preserve a renovação e a repetição pelo interceptor. Em `revoke()`, trate qualquer HTTP 401 recebido como sucesso, com ou sem código. Propague os demais erros sem limpar a sessão. Mantenha `takeLast(1)` antes de `clearSession()` para aguardar a conclusão e preservar o cancelamento sem emissão.
@@ -409,7 +377,7 @@ Exemplo parcial de configuração no componente de formulário (adapte ao tipo e
 
 ```typescript
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { emailValidator } from '../../../../shared/validators/email.validator';
+import { emailValidator } from '../../../../shared/validators/validation-patterns';
 
 // Propriedade do componente de formulário de login.
 /**
@@ -476,6 +444,8 @@ Exemplo de composição no template do componente de formulário de login (API i
 
 O exemplo omite ícones, erros e loading por concisão; preserve esses recursos no código real.
 
+O validador de e-mail e as expressões regulares de nome, senha e extensão de domínio ficam em [validation-patterns.ts](src/app/shared/validators/validation-patterns.ts).
+
 ### 8.1. Validator de e-mail
 
 Mantenha o validator em `shared/validators`, independente do componente. A obrigatoriedade pertence a `Validators.required`. Preserve a validação nativa do Angular e exija extensão final com pelo menos duas letras ASCII. Não restrinja a `.com` nem consulte DNS. Não há suporte a TLDs IDN/Punycode nesta etapa; validação de formato não verifica existência.
@@ -483,6 +453,8 @@ Mantenha o validator em `shared/validators`, independente do componente. A obrig
 ```typescript
 import { Validators } from '@angular/forms';
 import type { AbstractControl, ValidationErrors } from '@angular/forms';
+
+// Trecho de validation-patterns.ts, que também define EMAIL_DOMAIN_EXTENSION_PATTERN.
 
 /**
  * Valida o formato de e-mail utilizado nos formulários da aplicação.
@@ -507,7 +479,7 @@ export function emailValidator(control: AbstractControl): ValidationErrors | nul
   }
 
   const domain = value.substring(value.lastIndexOf('@') + 1);
-  return /\.[a-z]{2,}$/i.test(domain) ? null : { email: true };
+  return EMAIL_DOMAIN_EXTENSION_PATTERN.test(domain) ? null : { email: true };
 }
 ```
 
@@ -538,7 +510,7 @@ Não restaure os feixes luminosos removidos nem o botão de pausa. Preserve a co
 
 O card deve caber na altura útil do notebook 1366 × 768 quando possível, consumindo espaço livre externo antes de gerar scroll. Investigue Grid, hosts Angular, SVG e margens; não oculte conteúdo nem use `transform: scale()`. Permita scroll quando necessário.
 
-Login convencional é funcional. Google, Outlook, cadastro e recuperação são ações visuais até implementação explícita. Preserve aparência e cursores, sem inventar ações. Erro geral fica acima de Entrar, alinhado à esquerda; erros de campo são associados aos respectivos inputs. Não reserve espaço para erros ausentes.
+Login convencional e cadastro são funcionais. Google, Outlook e recuperação são ações visuais até implementação explícita. Preserve aparência e cursores, sem inventar ações. Erro geral fica acima de Entrar, alinhado à esquerda; erros de campo são associados aos respectivos inputs. Não reserve espaço para erros ausentes.
 
 ## 11. Padrão de documentação (JSDoc/TSDoc e SassDoc)
 
@@ -629,6 +601,8 @@ Use comentários de seção em PT-BR (Cores, Tipografia, Espaçamentos etc.). Pr
 Documente a assinatura efetiva; o trecho ilustra o padrão. Comentários HTML/CSS devem explicar decisões não evidentes. Preserve diretivas técnicas (`@ts-expect-error`, `eslint-disable` etc.), licenças e avisos de terceiros. Markdown deve usar PT-BR, preservando comandos, identificadores, URLs e exemplos executáveis. Atualize referências internas se títulos mudarem. Em uma tarefa exclusivamente documental, não altere código, strings executáveis, nomes de testes, dependências ou contratos.
 
 ## 12. Testes e validação
+
+Para cada componente novo, crie o arquivo `.component.scss` mesmo que vazio e o `.component.spec.ts` com pelo menos o teste padrão `should create`.
 
 Utilize o runner, scripts e convenções existentes. Teste contratos públicos, não detalhes privados; use doubles para dependências externas em testes unitários. Cubra:
 

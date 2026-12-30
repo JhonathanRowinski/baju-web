@@ -54,6 +54,9 @@ export class InputComponent implements ControlValueAccessor {
   /** Mensagem preparada pelo formulário consumidor para exibição junto ao campo. */
   public readonly error = input<string | null>(null);
 
+  /** Identifica a orientação externa associada ao campo na ausência de mensagem de erro. */
+  public readonly describedBy = input<string>();
+
   /** Permite marcar o campo como inválido mesmo sem uma mensagem de erro. */
   public readonly invalid = input(false, { transform: booleanAttribute });
 

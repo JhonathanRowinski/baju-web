@@ -1,6 +1,6 @@
 @use 'styles/index' as ds;
 
-.login-page {
+.auth-container {
   min-block-size: 100vh;
   min-block-size: 100dvh;
   display: grid;
@@ -120,7 +120,7 @@
   @include ds.grid($gap: var(--spacing-2));
 }
 
-.login-register {
+.auth-switch {
   @include ds.caption;
   margin-block-start: var(--spacing-4);
   text-align: center;
@@ -135,7 +135,7 @@
     margin-block-end: var(--spacing-5);
   }
 
-  .login-register {
+  .auth-switch {
     margin-block-start: var(--spacing-6);
   }
 }

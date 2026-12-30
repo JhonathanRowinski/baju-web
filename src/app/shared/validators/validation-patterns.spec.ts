@@ -1,5 +1,6 @@
 import { FormControl, Validators } from '@angular/forms';
-import { emailValidator } from './email.validator';
+
+import { emailValidator, passwordValidator } from './validation-patterns';
 
 describe('emailValidator', () => {
   it.each([
@@ -73,5 +74,22 @@ describe('emailValidator', () => {
     control.setValue(value);
     expect(emailValidator(control)).toBeNull();
     expect(control.errors).toEqual({ required: true });
+  });
+});
+
+describe('passwordValidator', () => {
+  it.each(['Senha1!a', 'Árvore2#', 'AbCD123!', ''])('accepts a valid or empty value', (value) => {
+    expect(passwordValidator(new FormControl(value))).toBeNull();
+  });
+
+  it.each([
+    ['Senha1!', 'minimumLength'],
+    ['senha1!a', 'uppercase'],
+    ['SENHA1!A', 'lowercase'],
+    ['Senha!!a', 'digit'],
+    ['Senha12a', 'specialCharacter'],
+    ['Senha1 a', 'specialCharacter'],
+  ])('identifies a missing requirement', (value, key) => {
+    expect(passwordValidator(new FormControl(value))).toEqual({ [key]: true });
   });
 });

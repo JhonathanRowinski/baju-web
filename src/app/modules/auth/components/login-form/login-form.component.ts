@@ -1,15 +1,15 @@
-import { Component, Input, output } from '@angular/core';
+import { Component, inject, type OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { LoginCredentialsModel } from '../../models/login-credentials.model';
+import { exhaustMap, Subject } from 'rxjs';
+
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
-import { emailValidator } from '../../../../shared/validators/email.validator';
+import { emailValidator } from '../../../../shared/validators/validation-patterns';
+import { LoginHandler } from '../../handlers/login.handler';
+import type { LoginCredentialsModel } from '../../models/login-credentials.model';
 
-/**
- * Apresenta os campos do login e emite as credenciais aprovadas pela validação local.
- *
- * A página de login fornece o status da requisição e a mensagem de erro da API.
- */
+/** Valida as credenciais de entrada e encaminha o envio ao handler de login. */
 @Component({
   selector: 'login-form-component',
   standalone: true,
@@ -17,17 +17,15 @@ import { emailValidator } from '../../../../shared/validators/email.validator';
   templateUrl: './login-form.component.html',
   styleUrl: './login-form.component.scss',
 })
-export class LoginFormComponent {
-  /** Indica se a requisição está em andamento e impede um novo envio nesse intervalo. */
-  @Input()
-  public isSubmittingLogin = false;
+export class LoginFormComponent implements OnDestroy {
+  private readonly loginHandler = inject(LoginHandler);
+  private readonly loginRequests = new Subject<LoginCredentialsModel>();
 
-  /** Mensagem de falha de autenticação exibida acima do botão Entrar. */
-  @Input()
-  public loginErrorMessage: string | null = null;
+  /** Bloqueia novos envios enquanto o handler processa os dados. */
+  protected readonly isSubmittingLogin = this.loginHandler.isSubmittingLogin;
 
-  /** Emite as credenciais válidas para a página iniciar a autenticação. */
-  public readonly loginRequested = output<LoginCredentialsModel>();
+  /** Apresenta a falha identificada pelo handler. */
+  protected readonly loginErrorMessage = this.loginHandler.loginErrorMessage;
 
   /** Grupo de Reactive Forms que concentra os valores e as regras dos campos. */
   public readonly loginForm = new FormGroup({
@@ -41,6 +39,21 @@ export class LoginFormComponent {
       validators: [Validators.required, Validators.minLength(8)],
     }),
   });
+
+  /** Ignora envios repetidos e cancela a operação ao sair da rota. */
+  constructor() {
+    this.loginRequests
+      .pipe(
+        exhaustMap((credentials) => this.loginHandler.login(credentials)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+  }
+
+  /** Evita reapresentar uma falha anterior ao retornar ao formulário. */
+  ngOnDestroy(): void {
+    this.loginErrorMessage.set(null);
+  }
 
   /**
    * Seleciona a mensagem de validação individual após o campo ser marcado como `touched`.
@@ -70,14 +83,9 @@ export class LoginFormComponent {
     return 'Campo inválido.';
   }
 
-  /**
-   * Processa o envio do formulário quando a página está disponível para autenticar.
-   *
-   * Se o grupo estiver inválido, marca todos os controles como `touched` para exibir os erros. Se for
-   * válido, emite as credenciais para a página de login.
-   */
+  /** Exibe os erros pendentes ou encaminha as credenciais validadas ao handler. */
   public submitForm(): void {
-    if (this.isSubmittingLogin) {
+    if (this.isSubmittingLogin()) {
       return;
     }
 
@@ -91,6 +99,6 @@ export class LoginFormComponent {
       password: this.loginForm.controls.password.value,
     };
 
-    this.loginRequested.emit(credentials);
+    this.loginRequests.next(credentials);
   }
 }

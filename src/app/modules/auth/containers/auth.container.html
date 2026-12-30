@@ -1,0 +1,81 @@
+<main class="auth-container">
+  <section class="login-panel" aria-labelledby="auth-title">
+    <div class="ds-card login-card">
+      <header class="login-header">
+        <div class="login-logo">
+          <div class="login-logo-full">
+            <img
+              class="login-logo-light"
+              src="assets/brand/baju-logo-light.svg"
+              alt="Baju"
+              width="416"
+              height="186"
+            />
+            <img
+              class="login-logo-dark"
+              data-theme="dark"
+              src="assets/brand/baju-logo-dark.svg"
+              alt="Baju"
+              width="416"
+              height="186"
+            />
+          </div>
+          <div class="login-logo-icon">
+            <img
+              class="login-logo-light"
+              src="assets/brand/baju-icon-light.svg"
+              alt="Baju"
+              width="250"
+              height="250"
+            />
+            <img
+              class="login-logo-dark"
+              data-theme="dark"
+              src="assets/brand/baju-icon-dark.svg"
+              alt="Baju"
+              width="250"
+              height="250"
+            />
+          </div>
+        </div>
+        @if (isRegistering()) {
+          <h1 id="auth-title">Crie sua conta</h1>
+          <p>Cadastre-se gratuitamente no Baju.</p>
+        } @else {
+          <h1 id="auth-title">Acesse sua conta</h1>
+          <p>Entre para aproveitar todos os recursos da plataforma.</p>
+        }
+      </header>
+
+      <router-outlet />
+
+      @if (!isRegistering()) {
+        <div class="login-divider">Ou entre com</div>
+
+        <div class="login-providers">
+          <button app-button type="button" variant="outline" compact preview disabled>
+            <img src="assets/icons/providers/google.png" alt="" width="24" height="24" />
+            Continuar com o Google
+          </button>
+          <button app-button type="button" variant="outline" compact preview disabled>
+            <img src="assets/icons/providers/microsoft.svg" alt="" width="24" height="24" />
+            Continuar com o Outlook
+          </button>
+        </div>
+      }
+
+      <p class="auth-switch">
+        {{ isRegistering() ? 'Já tem uma conta?' : 'Ainda não tem uma conta?' }}
+        <button
+          class="ds-link"
+          type="button"
+          [disabled]="loginHandler.isSubmittingLogin() || registerHandler.isSubmittingRegister()"
+          [routerLink]="isRegistering() ? '/login' : '/cadastro'"
+        >
+          {{ isRegistering() ? 'Entrar' : 'Cadastre-se' }}
+        </button>
+      </p>
+    </div>
+  </section>
+  <login-art-component></login-art-component>
+</main>

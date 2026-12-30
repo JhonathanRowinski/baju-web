@@ -8,6 +8,13 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 
+  &:is(button) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  &:disabled,
   &[aria-disabled='true'] {
     text-decoration: none;
   }

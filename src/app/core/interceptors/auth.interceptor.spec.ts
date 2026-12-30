@@ -178,6 +178,23 @@ describe('Sessão por cookies', () => {
     expect(state.currentSession()).toBe('authenticated');
     expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
   });
+  it('protege o cadastro com pré-CSRF sem renovar a sessão em caso de rejeição', () => {
+    const registration = { name: 'Ana', email: 'ana@example.org', password: 'password123' };
+    repository.register(registration).subscribe({ error });
+    requests.expectNone(api + '/auth/register');
+    document.cookie = 'XSRF-TOKEN=pre; Path=/';
+    requests.expectOne(api + '/auth/csrf').flush(null, { status: 204, statusText: 'No Content' });
+
+    const request = requests.expectOne(api + '/auth/register');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(registration);
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.headers.get('X-XSRF-TOKEN')).toBe('pre');
+    reject(request);
+    requests.expectNone(refresh);
+    expect(error).toHaveBeenCalledOnce();
+  });
+
   it('aguarda o pré-CSRF, envia o cabeçalho CSRF à API e não renova por erro de login', () => {
     const login = TestBed.inject(LoginHandler);
     for (const success of [false, true]) {

@@ -1,0 +1,111 @@
+<form class="auth-form" [formGroup]="registerForm" (ngSubmit)="submitForm()">
+  <app-input
+    type="text"
+    inputId="name"
+    label="Nome"
+    hideLabel
+    compact
+    icon="person"
+    placeholder="Seu nome"
+    autocomplete="name"
+    isRequired
+    formControlName="name"
+    [error]="getValidationMessage('name')"
+  />
+
+  <app-input
+    type="email"
+    inputId="email"
+    label="E-mail"
+    hideLabel
+    compact
+    icon="mail"
+    placeholder="Seu e-mail"
+    autocomplete="email"
+    isRequired
+    formControlName="email"
+    [error]="getValidationMessage('email')"
+  />
+
+  @let password = registerForm.controls.password;
+  <div>
+    <app-input
+      type="password"
+      inputId="password"
+      label="Senha"
+      hideLabel
+      compact
+      icon="lock"
+      placeholder="Sua senha"
+      autocomplete="new-password"
+      isRequired
+      formControlName="password"
+      describedBy="password-requirements"
+      [invalid]="password.touched && password.invalid"
+    />
+
+    <div class="password-requirements" id="password-requirements">
+      @let completed = completedRequirements;
+      <div class="requirements-heading">
+        <span>Requisitos da senha</span>
+        <span role="status" [class.completed]="password.valid">
+          {{ completed }} de {{ passwordRequirements.length }}
+        </span>
+      </div>
+      <div class="requirements-progress" aria-hidden="true">
+        @for (requirement of passwordRequirements; track requirement.key) {
+          <span [class.completed]="$index < completed"></span>
+        }
+      </div>
+      <ul>
+        @for (requirement of passwordRequirements; track requirement.key) {
+          @let met = !!password.value && !password.hasError(requirement.key);
+          <li class="requirement" [class.completed]="met">
+            <svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true">
+              @if (met) {
+                <circle cx="12" cy="12" r="9" />
+                <path d="m7.5 12 3 3 6-6" />
+              } @else {
+                <line x1="5" y1="12" x2="19" y2="12" />
+              }
+            </svg>
+            <span class="auth-status">{{ met ? 'Atendido' : 'Pendente' }}</span>
+            {{ requirement.label }}
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <app-input
+    type="password"
+    inputId="passwordConfirmation"
+    label="Confirmação de senha"
+    hideLabel
+    compact
+    icon="lock"
+    placeholder="Confirme sua senha"
+    autocomplete="new-password"
+    isRequired
+    formControlName="passwordConfirmation"
+    [error]="getValidationMessage('passwordConfirmation')"
+  />
+
+  @if (registerErrorMessage()) {
+    <p class="auth-error" role="alert">{{ registerErrorMessage() }}</p>
+  }
+
+  <button
+    app-button
+    type="submit"
+    variant="primary"
+    compact
+    [disabled]="registerForm.invalid"
+    [loading]="isSubmittingRegister()"
+  >
+    {{ isSubmittingRegister() ? 'Criando conta…' : 'Criar conta' }}
+  </button>
+  <span class="auth-status" role="status">{{
+    isSubmittingRegister() ? 'Criando conta…' : ''
+  }}</span>
+</form>

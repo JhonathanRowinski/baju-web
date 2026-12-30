@@ -1,0 +1,114 @@
+@use 'styles/index' as ds;
+
+.auth-form {
+  @include ds.grid($gap: var(--spacing-3));
+}
+
+.auth-status {
+  @include ds.visually-hidden;
+}
+
+.auth-error {
+  @include ds.caption(var(--color-error));
+  margin: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.password-requirements {
+  @include ds.text(var(--font-size-xs), $color: var(--color-text-secondary));
+  margin-inline: var(--spacing-1);
+  margin-block-start: var(--spacing-2);
+
+  container-type: inline-size;
+
+  ul {
+    @include ds.grid(repeat(3, minmax(0, max-content)), var(--spacing-2));
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @container (width < 27.5rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .requirement:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @container (width < 18rem) {
+      grid-template-columns: 1fr;
+      row-gap: var(--spacing-1);
+    }
+  }
+}
+
+.requirements-heading {
+  @include ds.flex($align: center, $justify: space-between, $gap: var(--spacing-2));
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+
+  [role='status'] {
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-secondary);
+  }
+
+  .completed {
+    color: var(--color-success);
+  }
+}
+
+.requirements-progress {
+  @include ds.flex($gap: var(--spacing-1));
+  margin-block: var(--spacing-2);
+
+  span {
+    flex: 1;
+    block-size: var(--spacing-1);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border);
+  }
+
+  .completed {
+    background-color: var(--color-success);
+  }
+}
+
+.requirement {
+  @include ds.flex($align: center, $gap: var(--spacing-1));
+
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  .ds-icon {
+    flex: none;
+    inline-size: var(--size-icon-sm);
+    block-size: var(--size-icon-sm);
+    color: var(--color-text-muted);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &.completed {
+    color: var(--color-text-primary);
+
+    .ds-icon {
+      color: var(--color-success);
+    }
+  }
+}
+
+.requirements-progress span,
+.requirement .ds-icon {
+  transition-duration: calc((var(--duration-fast) + var(--duration-normal)) / 2);
+  transition-property: background-color, color;
+  transition-timing-function: var(--easing-default);
+
+  @include ds.reduced-motion {
+    transition: none;
+  }
+}

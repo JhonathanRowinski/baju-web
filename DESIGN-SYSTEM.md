@@ -671,6 +671,7 @@ Implementação em [`_fonts.scss`](src/styles/_fonts.scss). `.ds-icon` ativa lig
 | `autocomplete` | `string \| undefined`    | `undefined`                  | Encaminha a instrução de preenchimento automático ao navegador, como `email` ou `current-password`.       |
 | `icon`         | `InputIcon \| undefined` | `undefined`                  | Aceita `'lock'`, `'mail'` ou `'person'` à esquerda, independentemente de `type`.                          |
 | `error`        | `string \| null`         | `null`                       | Exibe a mensagem produzida pelo consumidor.                                                               |
+| `describedBy`  | `string`                 | Ausente                      | ID de uma orientação externa lida quando o campo não tem mensagem de erro. |
 | `invalid`      | `boolean`                | `false`                      | Marca o campo inválido mesmo quando não há mensagem.                                                      |
 | `readOnly`     | `boolean`                | `false`                      | Impede edição e mantém o foco.                                                                            |
 | `isRequired`   | `boolean`                | `false`                      | Aplica `required` nativo. O consumidor configura os validadores de Angular Forms.                         |
@@ -685,7 +686,7 @@ A [composição encapsulada](src/app/shared/components/input/input.component.scs
 
 ### Validação e formulário
 
-O consumidor define validadores, momento de exibição e mensagens. O [`emailValidator`](src/app/shared/validators/email.validator.ts) combina `Validators.email` com `/\.[a-z]{2,}$/i` no domínio, exigindo um sufixo com pelo menos duas letras ASCII. Aceita subdomínios e extensões como `.io` e `.com.br`. Para valores inválidos, devolve `{ email: true }`. Valores vazios devolvem `null`. Use `Validators.required` para exigir preenchimento. A validação é de formato. O tipo `email` de `app-input` não instala esse validator Angular.
+O consumidor define validadores, momento de exibição e mensagens. O [`emailValidator`](src/app/shared/validators/validation-patterns.ts) combina `Validators.email` com `EMAIL_DOMAIN_EXTENSION_PATTERN` no domínio, exigindo um sufixo com pelo menos duas letras ASCII. Aceita subdomínios e extensões como `.io` e `.com.br`. Para valores inválidos, devolve `{ email: true }`. Valores vazios devolvem `null`. Use `Validators.required` para exigir preenchimento. A validação é de formato. O tipo `email` de `app-input` não instala esse validator Angular.
 
 O exemplo abaixo usa caminhos relativos a `src/app/modules/auth/components/contact-form/`. O primeiro campo pertence ao grupo. O segundo exemplifica `[formControl]` independente.
 
@@ -694,7 +695,7 @@ import { Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { InputComponent } from '../../../../shared/components/input/input.component';
-import { emailValidator } from '../../../../shared/validators/email.validator';
+import { emailValidator } from '../../../../shared/validators/validation-patterns';
 
 @Component({
   selector: 'app-contact-form',
@@ -930,11 +931,13 @@ Use os pesos e famílias do catálogo para novos estilos de interface. Para iden
 
 ## Login como referência
 
-A [página de login](src/app/modules/auth/pages/login/login.page.html) trata a arte como decoração e usa a infraestrutura compartilhada para controles e superfície. A partir de `lg` (1024 px), a [grade](src/app/modules/auth/pages/login/login.page.scss) divide a área em trilhas `52fr` e `48fr`. Abaixo de `lg` a arte e o painel usam a mesma célula, com o card sobre a atmosfera. O painel usa centralização segura e padding lateral de `--spacing-4`, ampliado para `--spacing-8` a partir de `sm`. O card ocupa até 510 px e cresce com o conteúdo. Algumas separações aumentam quando a viewport tem pelo menos 800 px de altura.
+O [contêiner de autenticação](src/app/modules/auth/containers/auth.container.html) trata a arte como decoração e usa a infraestrutura compartilhada para controles e superfície. A partir de `lg` (1024 px), a [grade](src/app/modules/auth/containers/auth.container.scss) divide a área em trilhas `52fr` e `48fr`. Abaixo de `lg` a arte e o painel usam a mesma célula, com o card sobre a atmosfera. O painel usa centralização segura e padding lateral de `--spacing-4`, ampliado para `--spacing-8` a partir de `sm`. O card ocupa até 510 px e cresce com o conteúdo. Algumas separações aumentam quando a viewport tem pelo menos 800 px de altura.
 
 A marca visível segue o tema da aplicação pelos seletores de contexto, com a imagem escura em superfície do tema escuro. O cabeçalho centraliza a marca em uma área de 67 px de altura. Usa somente o símbolo a partir de 1024 px e a logo horizontal abaixo desse limite. Os arquivos de cada versão preservam suas proporções. O título usa `text` em `--font-size-2xl` e a descrição usa `caption`.
 
-O [formulário](src/app/modules/auth/components/login-form/login-form.component.html) usa `app-input` compacto com rótulos visualmente ocultos, `mail` e `lock`, preenchimento automático e controle de visibilidade da senha. O e-mail usa `required` e `emailValidator`. A senha usa `required` e mínimo de oito caracteres. Mensagens individuais aparecem para campos inválidos e tocados. A mensagem de autenticação aparece entre a recuperação de senha e o botão Entrar, alinhada ao início do formulário, com `role="alert"`. A região de status anuncia o envio. Entrar usa Primary e `compact`, com bloqueio durante o envio ou quando o grupo está inválido. Os botões Google e Outlook usam compact, outline, preview e `disabled`. Recuperação e cadastro usam `.ds-link` com `aria-disabled="true"`. Essas opções têm apresentação de indisponibilidade.
+O [formulário](src/app/modules/auth/components/login-form/login-form.component.html) usa `app-input` compacto com rótulos visualmente ocultos, `mail` e `lock`, preenchimento automático e controle de visibilidade da senha. O e-mail usa `required` e `emailValidator`. A senha usa `required` e mínimo de oito caracteres. Mensagens individuais aparecem para campos inválidos e tocados. A mensagem de autenticação aparece entre a recuperação de senha e o botão Entrar, alinhada ao início do formulário, com `role="alert"`. A região de status anuncia o envio. Entrar usa Primary e `compact`, com bloqueio durante o envio ou quando o grupo está inválido. Os botões Google e Outlook usam compact, outline, preview e `disabled`. A recuperação usa `.ds-link` com `aria-disabled="true"`.
+
+O [cadastro](src/app/modules/auth/components/register-form/register-form.component.html) reutiliza o card e os controles compactos, com o ícone `person` para o nome e `lock` para senha e confirmação. A lista de requisitos da senha usa `--font-size-xs`, indicadores de conclusão em `--color-success` e contagem atualizada durante a digitação. Nome, e-mail e confirmação de senha apresentam mensagens de erro após a interação com o campo. A confirmação exige valor idêntico ao da senha. Um botão nativo com `.ds-link` alterna os formulários e fica desabilitado durante o envio.
 
 ### Arte e animação
 

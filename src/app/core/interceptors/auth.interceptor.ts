@@ -8,7 +8,7 @@ import { ErrorCode, isTokenError } from '../models/error-response.model';
 import { AuthSession } from '../services/auth-session';
 
 /** Operações que não dependem do access token e não devem iniciar outra renovação. */
-const PUBLIC_PATHS = ['/auth/login', '/auth/refresh', '/auth/csrf'];
+const PUBLIC_PATHS = ['/auth/register', '/auth/login', '/auth/refresh', '/auth/csrf'];
 
 /**
  * Restringe cookies e o cabeçalho CSRF à origem e ao caminho da API configurada.

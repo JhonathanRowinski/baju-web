@@ -21,7 +21,7 @@ export const authGuard: CanActivateFn = () => {
 };
 
 /**
- * Impede que usuários autenticados acessem a página de login,
+ * Impede que usuários autenticados acessem as páginas de login e cadastro,
  * redirecionando-os para a página inicial da aplicação.
  */
 export const loginGuard: CanActivateFn = () => {

@@ -2,7 +2,7 @@
 
 O projeto `baju-web` representa a aplicação frontend do Baju, uma plataforma de conexão entre clientes e prestadores de serviços, que combina recursos de rede social e marketplace.
 
-Atualmente, a aplicação disponibiliza o fluxo de autenticação e protege a rota inicial conforme o estado da sessão. A interface utiliza Reactive Forms, componentes compartilhados e uma infraestrutura visual centralizada no [Design System](DESIGN-SYSTEM.md), com suporte aos temas claro e escuro.
+Atualmente, a aplicação disponibiliza os fluxos de cadastro e autenticação e protege a rota inicial conforme o estado da sessão. A interface utiliza Reactive Forms, componentes compartilhados e uma infraestrutura visual centralizada no [Design System](DESIGN-SYSTEM.md), com suporte aos temas claro e escuro.
 
 ## Instalação e execução
 
@@ -63,11 +63,13 @@ src/
 │   │   └── auth/
 │   │       ├── components/
 │   │       ├── handlers/
-│   │       │   └── login.handler.ts
+│   │       │   ├── login.handler.ts
+│   │       │   └── register.handler.ts
 │   │       ├── models/
-│   │       │   └── login-credentials.model.ts
-│   │       ├── pages/
-│   │       │   └── login/
+│   │       │   ├── login-credentials.model.ts
+│   │       │   └── register-credentials.model.ts
+│   │       ├── containers/
+│   │       │   └── auth.container.ts
 │   │       └── auth.routes.ts
 │   ├── shared/
 │   │   ├── components/
@@ -122,7 +124,7 @@ Page / Component
 
 No login, `LoginHandler` utiliza o repository para autenticar o usuário e a infraestrutura global para estabelecer a sessão antes da navegação.
 
-O módulo de autenticação é carregado sob demanda ao abrir `/login`.
+O módulo de autenticação é carregado sob demanda ao abrir `/login` ou `/cadastro`. O `RouterOutlet` do `AuthContainerComponent` exibe o formulário da rota filha sem recriar a arte. Os handlers são fornecidos pelo contêiner.
 
 Os critérios permanentes de arquitetura, organização, Clean Code e implementação estão documentados no [AGENTS.md](AGENTS.md).
 
@@ -141,8 +143,9 @@ A URL base vem de `environment.apiBaseUrl`, sem barra final. Em desenvolvimento,
 1. O inicializador em `app.config.ts` aguarda `GET /api/auth/session`. A resposta `204 No Content` confirma a sessão sem exigir um corpo JSON. Se uma falha de rede, servidor ou CSRF impedir a verificação, `AuthSession` mantém o estado `unverified` e a aplicação orienta o usuário a recarregar a página.
 2. Em chamadas protegidas, apenas um 401 com `ACCESS_TOKEN_INVALID` aciona a renovação. O `AuthRepository` compartilha uma única chamada a `POST /api/auth/refresh` por vez na aba. Se o acesso já foi renovado durante a chamada, o interceptor aproveita essa renovação. Cada chamada pode ser repetida uma vez.
 3. Se a renovação retornar 401 com `REFRESH_TOKEN_INVALID`, o repository chama `clearSession()`. O `AppComponent` redireciona para `/login` apenas quando a rota ativa está protegida pelo `authGuard`. Durante a inicialização, o guard decide a rota após a consulta. O encerramento da sessão cancela chamadas protegidas pendentes.
-4. No login, o repository usa `switchMap` para enviar `POST /api/auth/login` após o sucesso de `GET /api/auth/csrf`. O interceptor valida a origem e o caminho da API antes de habilitar credenciais. Nas escritas, usa `HttpXsrfTokenExtractor` para copiar o cookie legível `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN`, inclusive entre portas distintas. O servidor substitui o token temporário ao autenticar. O `LoginHandler` confirma a sessão antes da navegação.
-5. A ação **Sair** chama `AuthRepository.revoke()`. A requisição protegida `POST /api/auth/logout` segue as mesmas regras de renovação e repetição. Após o tratamento do interceptor, sucesso ou qualquer HTTP 401 encerra a sessão local, independentemente do código de erro. Outras falhas preservam a sessão e são propagadas. As páginas usam `exhaustMap` para ignorar novos envios enquanto a entrada ou a saída está em andamento.
+4. No cadastro, o repository prepara a pré-sessão com `GET /api/auth/csrf` e envia apenas `name`, `email` e `password` a `POST /api/auth/register`. A senha deve ter pelo menos oito caracteres, uma letra maiúscula, uma minúscula, um número e um caractere especial (pontuação ou símbolo). A lista abaixo da senha indica os requisitos atendidos a cada edição. A confirmação deve coincidir exatamente com a senha e é validada apenas no formulário. Se a criação falhar, o formulário permanece disponível. Após o HTTP 201, o `RegisterHandler` chama o `LoginHandler` com e-mail e senha. Se a entrada automática falhar, a página confirma a criação e apresenta o login manual.
+5. No login, o repository usa `switchMap` para enviar `POST /api/auth/login` após o sucesso de `GET /api/auth/csrf`. O interceptor valida a origem e o caminho da API antes de habilitar credenciais. Nas escritas, usa `HttpXsrfTokenExtractor` para copiar o cookie legível `XSRF-TOKEN` para o cabeçalho `X-XSRF-TOKEN`, inclusive entre portas distintas. O servidor substitui o token temporário ao autenticar. O `LoginHandler` confirma a sessão e navega para `/`.
+6. A ação **Sair** chama `AuthRepository.revoke()`. A requisição protegida `POST /api/auth/logout` segue as mesmas regras de renovação e repetição. Após o tratamento do interceptor, sucesso ou qualquer HTTP 401 encerra a sessão local, independentemente do código de erro. Outras falhas preservam a sessão e são propagadas. Os formulários e a página inicial usam `exhaustMap` para ignorar novos envios enquanto a entrada ou a saída está em andamento.
 
 O navegador administra os cookies HttpOnly. O contrato de erro inclui `statusCode`, `code`, `message` e `detail`. Os campos `code` e `detail` podem ser nulos. A API sempre envia `code` com um valor de `ErrorCode` ou `null`. Credenciais inválidas (`INVALID_CREDENTIALS`), respostas 401 com `code: null` e 403 com `CSRF_TOKEN_INVALID` não disparam renovação nem logout pelo interceptor. A aplicação não tenta recuperar CSRF automaticamente.
 

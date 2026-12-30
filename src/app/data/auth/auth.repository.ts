@@ -17,6 +17,7 @@ import { ErrorCode, isTokenError } from '../../core/models/error-response.model'
 import { AuthSession } from '../../core/services/auth-session';
 import { AuthService } from './auth.service';
 import type { LoginRequestDTO } from './dtos/login-request.dto';
+import type { RegisterRequestDTO } from './dtos/register-request.dto';
 
 /**
  * Coordena as operações que dependem da ordem das requisições ou da sessão atual.
@@ -45,6 +46,20 @@ export class AuthRepository {
    */
   session(): Observable<void> {
     return this.authService.session();
+  }
+
+  /**
+   * Prepara o CSRF antes de solicitar a criação da conta.
+   *
+   * @param request Nome e credenciais da nova conta.
+   * @returns Confirmação sem corpo ou a falha da operação.
+   */
+  register(request: RegisterRequestDTO): Observable<void> {
+    return this.authService
+      .initializePreSession()
+      .pipe(
+        switchMap(() => this.authService.register(request)),
+      );
   }
 
   /**
