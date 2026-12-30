@@ -7,7 +7,7 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
 import { InputComponent } from '../../../../shared/components/input/input.component';
 import {
   emailValidator,
-  NAME_PATTERN,
+  nameValidator,
   type PASSWORD_PATTERNS,
   passwordValidator,
 } from '../../../../shared/validators/validation-patterns';
@@ -46,14 +46,7 @@ export class RegisterFormComponent implements OnDestroy {
     {
       name: new FormControl('', {
         nonNullable: true,
-        validators: [
-          Validators.required,
-          Validators.pattern(NAME_PATTERN),
-          (control) =>
-            Array.from(String(control.value).trim()).length > 100
-              ? { maxlength: true }
-              : null,
-        ],
+        validators: [Validators.required, nameValidator],
       }),
 
       email: new FormControl('', {
@@ -111,7 +104,9 @@ export class RegisterFormComponent implements OnDestroy {
    * @param field Campo consultado pelo template.
    * @returns Mensagem de validação ou null quando não há erro a exibir.
    */
-  public getValidationMessage(field: 'name' | 'email' | 'passwordConfirmation'): string | null {
+  public getValidationMessage(
+    field: 'name' | 'email' | 'passwordConfirmation',
+  ): string | null {
     const control = this.registerForm.controls[field];
 
     if (!control.touched) {
@@ -133,14 +128,18 @@ export class RegisterFormComponent implements OnDestroy {
     }
 
     if (field === 'name') {
+      if (control.hasError('required')) {
+        return 'Informe seu nome.';
+      }
+
       return control.hasError('maxlength')
-        ? 'Use até 100 caracteres no nome.'
-        : 'Informe seu nome.';
+        ? 'Nome deve ter no máximo 100 caracteres.'
+        : 'Use apenas letras e números, com um único espaço entre palavras.';
     }
 
     return control.hasError('required')
-      ? 'Informe seu email.'
-      : 'Informe um email válido.';
+      ? 'Informe seu e-mail.'
+      : 'Informe um e-mail válido.';
   }
 
   /** Exibe os erros pendentes ou envia somente os três campos do contrato de cadastro. */
@@ -156,6 +155,10 @@ export class RegisterFormComponent implements OnDestroy {
 
     const { name, email, password } = this.registerForm.getRawValue();
 
-    this.registerRequests.next({ name: name.trim(), email, password });
+    this.registerRequests.next({
+      name: name.trim().normalize('NFC'),
+      email: email.trim(),
+      password: password
+    });
   }
 }

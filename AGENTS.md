@@ -444,46 +444,11 @@ Exemplo de composição no template do componente de formulário de login (API i
 
 O exemplo omite ícones, erros e loading por concisão; preserve esses recursos no código real.
 
-O validador de e-mail e as expressões regulares de nome, senha e extensão de domínio ficam em [validation-patterns.ts](src/app/shared/validators/validation-patterns.ts).
+O validador de e-mail e as expressões regulares de nome, senha e e-mail ficam em [validation-patterns.ts](src/app/shared/validators/validation-patterns.ts).
 
 ### 8.1. Validator de e-mail
 
-Mantenha o validator em `shared/validators`, independente do componente. A obrigatoriedade pertence a `Validators.required`. Preserve a validação nativa do Angular e exija extensão final com pelo menos duas letras ASCII. Não restrinja a `.com` nem consulte DNS. Não há suporte a TLDs IDN/Punycode nesta etapa; validação de formato não verifica existência.
-
-```typescript
-import { Validators } from '@angular/forms';
-import type { AbstractControl, ValidationErrors } from '@angular/forms';
-
-// Trecho de validation-patterns.ts, que também define EMAIL_DOMAIN_EXTENSION_PATTERN.
-
-/**
- * Valida o formato de e-mail utilizado nos formulários da aplicação.
- *
- * Complementa o validator nativo do Angular exigindo uma extensão de
- * domínio com pelo menos duas letras. A obrigatoriedade permanece sob
- * responsabilidade de `Validators.required`.
- *
- * @param control - Controle que contém o endereço informado.
- * @returns Erro de e-mail quando o formato é inválido ou `null` quando
- * o valor é válido ou vazio.
- */
-export function emailValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value;
-
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
-  if (typeof value !== 'string' || Validators.email(control)) {
-    return { email: true };
-  }
-
-  const domain = value.substring(value.lastIndexOf('@') + 1);
-  return EMAIL_DOMAIN_EXTENSION_PATTERN.test(domain) ? null : { email: true };
-}
-```
-
-Aplique `[Validators.required, emailValidator]` no consumidor, nunca automaticamente pelo tipo visual. Aceite `teste@c1.com` e `teste@empresa.com.br`; rejeite `teste@empresa`, `teste@empresa.c`, `teste@empresa.c1`.
+Mantenha os validadores em `shared/validators`, independentes dos componentes. No login e no cadastro, remova espaços externos do e-mail antes da validação e do envio. Use `Validators.required` e `emailValidator`. Mantenha `EMAIL_PATTERN` igual ao padrão da API, com até 254 caracteres ASCII e extensão de pelo menos duas letras. Aceite `teste@c1.com` e `teste@empresa.com.br`. Rejeite `teste@empresa`, `teste@empresa.c` e `teste@@empresa.com`. Não consulte DNS. O tipo visual do input não instala validadores.
 
 ## 9. Design System e identidade visual
 

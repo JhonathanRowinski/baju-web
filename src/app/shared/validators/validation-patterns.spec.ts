@@ -4,6 +4,11 @@ import { emailValidator, passwordValidator } from './validation-patterns';
 
 describe('emailValidator', () => {
   it.each([
+    'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(61),
+    ' usuario@empresa.com',
+    'usuario@empresa.com ',
+    'usuario@empresa.com\n',
+    'usuario@empresa.com\u00a0',
     'usuario@gmail.com',
     'usuario@hotmail.com',
     'usuario@empresa.com.br',
@@ -36,6 +41,7 @@ describe('emailValidator', () => {
     'usuario@gmail.',
     'usuario@.com',
     'usuario@@gmail.com',
+    'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(62),
     'usuario@gmail..com',
     'teste@teste.c',
     'teste@teste.c1',
@@ -52,10 +58,6 @@ describe('emailValidator', () => {
     'usuario@empresa com.br',
     'usuario@-empresa.com',
     'usuario@empresa-.com',
-    ' usuario@empresa.com',
-    'usuario@empresa.com ',
-    'usuario@empresa.com\n',
-    'usuario@empresa.com\u00a0',
     ' ',
     '\t',
     123,
@@ -78,9 +80,12 @@ describe('emailValidator', () => {
 });
 
 describe('passwordValidator', () => {
-  it.each(['Senha1!a', 'Árvore2#', 'AbCD123!', ''])('accepts a valid or empty value', (value) => {
-    expect(passwordValidator(new FormControl(value))).toBeNull();
-  });
+  it.each(['Senha1!a', 'Árvore2#', 'AbCD123!', 'Ab1!' + '😀'.repeat(96), ''])(
+    'accepts a valid or empty value',
+    (value) => {
+      expect(passwordValidator(new FormControl(value))).toBeNull();
+    },
+  );
 
   it.each([
     ['Senha1!', 'minimumLength'],

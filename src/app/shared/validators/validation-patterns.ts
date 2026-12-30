@@ -1,7 +1,23 @@
-import { type ValidationErrors, type ValidatorFn, Validators } from '@angular/forms';
+import { type ValidationErrors, type ValidatorFn } from '@angular/forms';
 
-/** Exige pelo menos uma letra no nome e rejeita controles e separadores de linha ou parágrafo. */
-export const NAME_PATTERN = /^(?=.*\p{L})[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}]+$/u;
+/** Aceita letras e algarismos separados por um único espaço entre palavras. */
+export const NAME_PATTERN = /^[\p{L}\p{Nd}]+(?: [\p{L}\p{Nd}]+)*$/u;
+
+/** Valida o nome após remover espaços externos e compor letras acentuadas. */
+export const nameValidator: ValidatorFn = (control) => {
+  const value: unknown = control.value;
+  const name = typeof value === 'string' ? value.trim().normalize('NFC') : '';
+
+  if (!name) {
+    return { required: true };
+  }
+
+  if (Array.from(name).length > 100) {
+    return { maxlength: true };
+  }
+
+  return NAME_PATTERN.test(name) ? null : { pattern: true };
+};
 
 /** Regras independentes da senha de cadastro, avaliadas em caracteres Unicode. */
 export const PASSWORD_PATTERNS = {
@@ -12,8 +28,8 @@ export const PASSWORD_PATTERNS = {
   specialCharacter: /[\p{P}\p{S}]/u,
 };
 
-/** Exige uma extensão final de domínio com pelo menos duas letras ASCII. */
-export const EMAIL_DOMAIN_EXTENSION_PATTERN = /\.[a-z]{2,}$/i;
+/** Mesmo formato ASCII usado pela API no login e no cadastro, com até 254 caracteres. */
+export const EMAIL_PATTERN = /^(?=.{1,254}$)(?=[^@]{1,64}@)(?!\.)(?!.*\.[.@])[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 
 /**
  * Identifica cada requisito pendente para que o formulário apresente o progresso da senha.
@@ -41,9 +57,7 @@ export const passwordValidator: ValidatorFn = (control) => {
 };
 
 /**
- * Valida o formato do e-mail usado no formulário de login e em outros formulários que o adotem.
- *
- * Complementa `Validators.email` com uma extensão final de pelo menos duas letras ASCII.
+ * Valida o formato do e-mail no login e no cadastro após remover espaços externos.
  * A obrigatoriedade continua sob responsabilidade de `Validators.required`.
  *
  * @param control - Controle que contém o endereço informado.
@@ -55,10 +69,5 @@ export const emailValidator: ValidatorFn = (control) => {
     return null;
   }
 
-  if (typeof value !== 'string' || Validators.email(control)) {
-    return { email: true };
-  }
-
-  const domain = value.slice(value.lastIndexOf('@') + 1);
-  return EMAIL_DOMAIN_EXTENSION_PATTERN.test(domain) ? null : { email: true };
+  return typeof value === 'string' && EMAIL_PATTERN.test(value.trim()) ? null : { email: true };
 };

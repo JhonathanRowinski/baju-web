@@ -83,9 +83,18 @@ describe('AuthContainerComponent', () => {
 
   it.each([
     ['name', '   '],
-    ['name', '123'],
+    ['name', '!!!'],
+    ['name', 'Ana😀'],
+    ['name', 'Ana-Maria'],
+    ['name', "D'Ávila"],
+    ['name', 'Ana  Silva'],
+    ['name', 'Ana\tSilva'],
+    ['name', 'Ana_2'],
+    ['name', 'Ana1️⃣'],
     ['name', 'A'.repeat(101)],
     ['email', 'ana@baju.c'],
+    ['email', 'ana@@baju.com'],
+    ['email', 'usuario@gmail'],
     ['password', 'Senha1!'],
     ['password', 'senha1!a'],
     ['password', 'SENHA1!A'],
@@ -103,9 +112,73 @@ describe('AuthContainerComponent', () => {
     fixture.detectChanges();
 
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    if (id === 'name' && value.length > 100) {
+      expect(form.querySelector('#name-error')?.textContent?.trim()).toBe(
+        'Nome deve ter no máximo 100 caracteres.',
+      );
+    }
     expect(register).not.toHaveBeenCalled();
     expect(authenticate).not.toHaveBeenCalled();
   });
+
+  it('trims the registration email before submission', async () => {
+    const form = await fillRegistration();
+    const email = form.querySelector<HTMLInputElement>('#email')!;
+    email.value = '\u00a0ana@example.com\u00a0';
+    email.dispatchEvent(new Event('input'));
+    form.dispatchEvent(new Event('submit'));
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ email: 'ana@example.com' }));
+  });
+
+  it.each([
+    ['123', '123'],
+    ['A', 'A'],
+    ['  João 2  ', 'João 2'],
+    ['Jose\u0301 Silva', 'José Silva'],
+  ])('accepts and normalizes the name %s', async (value, expected) => {
+    const form = await fillRegistration();
+    const name = form.querySelector<HTMLInputElement>('#name')!;
+    name.value = value;
+    name.dispatchEvent(new Event('input'));
+    form.dispatchEvent(new Event('submit'));
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ name: expected }));
+  });
+
+  it.each([' ', '!', '1', '😀'.repeat(100), 'a'.repeat(101)])(
+    'passes a nonempty login password unchanged',
+    (password) => {
+      enterCredentials(password);
+      fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+      expect(authenticate).toHaveBeenCalledWith({ email: 'user@example.com', password });
+    },
+  );
+
+  it('blocks an empty login password', () => {
+    enterCredentials('');
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    expect(authenticate).not.toHaveBeenCalled();
+  });
+
+  it.each([101, 1024])(
+    'submits a valid registration password of %i characters unchanged',
+    async (length) => {
+      const form = await fillRegistration();
+      const password = 'Ab1!' + '😀'.repeat(length - 4);
+      for (const id of ['password', 'passwordConfirmation']) {
+        const input = form.querySelector<HTMLInputElement>('#' + id)!;
+        input.value = password;
+        input.dispatchEvent(new Event('input'));
+      }
+      fixture.detectChanges();
+
+      expect(form.querySelectorAll('li.completed')).toHaveLength(5);
+      expect(form.querySelector('li')?.textContent).toContain('8 caracteres ou mais');
+      expect(form.querySelector('#password-error')).toBeNull();
+      expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+      form.dispatchEvent(new Event('submit'));
+      expect(register).toHaveBeenCalledWith(expect.objectContaining({ password }));
+    },
+  );
 
   it('updates all five requirements and confirmation while typing and deleting', async () => {
     const form = await fillRegistration();
@@ -272,22 +345,40 @@ describe('AuthContainerComponent', () => {
     expect(submit?.disabled).toBe(false);
   });
 
-  it('rejects a domain without a dot before submitting login credentials', async () => {
-    enterCredentials();
-    const root = fixture.nativeElement as HTMLElement;
-    const email = root.querySelector<HTMLInputElement>('#email')!;
-    email.value = 'usuario@gmail';
-    email.dispatchEvent(new Event('input'));
-    root.querySelector('form')!.dispatchEvent(new Event('submit'));
-    await fixture.whenStable();
+  const emailPrefix = 'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.';
 
-    expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
-    expect(email.getAttribute('aria-describedby')).toBe('email-error');
-    expect(root.querySelector('#email-error')?.textContent?.trim()).toBe(
-      'Informe um email válido.',
-    );
-    expect(authenticate).not.toHaveBeenCalled();
-  });
+  it.each(['a@b.co', 'ana+teste@site.com.br', emailPrefix + 'd'.repeat(61)])(
+    'accepts a valid login email up to 254 characters',
+    (value) => {
+      enterCredentials(' ');
+      const root = fixture.nativeElement as HTMLElement;
+      const email = root.querySelector<HTMLInputElement>('#email')!;
+      email.value = value;
+      email.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+      root.querySelector('form')!.dispatchEvent(new Event('submit'));
+      expect(authenticate).toHaveBeenCalledWith({ email: value, password: ' ' });
+    },
+  );
+
+  it.each(['', '   ', 'usuario@gmail', 'a@@b.com', 'a', emailPrefix + 'd'.repeat(62)])(
+    'blocks empty or invalid login emails',
+    (value) => {
+      enterCredentials();
+      const root = fixture.nativeElement as HTMLElement;
+      const email = root.querySelector<HTMLInputElement>('#email')!;
+      email.value = value;
+      email.dispatchEvent(new Event('input'));
+      root.querySelector('form')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+      expect(root.querySelector('#email-error')?.textContent?.trim()).toBe(
+        value.trim() ? 'Informe um e-mail válido.' : 'Informe seu email.',
+      );
+      expect(authenticate).not.toHaveBeenCalled();
+    },
+  );
 
   it('toggles password visibility without submitting and marks the visual controls as unavailable', () => {
     const root = fixture.nativeElement as HTMLElement;

@@ -36,7 +36,7 @@ export class LoginFormComponent implements OnDestroy {
 
     password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8)],
+      validators: [Validators.required],
     }),
   });
 
@@ -73,11 +73,7 @@ export class LoginFormComponent implements OnDestroy {
     }
 
     if (field === 'email' && control.hasError('email')) {
-      return 'Informe um email válido.';
-    }
-
-    if (field === 'password' && control.hasError('minlength')) {
-      return 'A senha deve ter pelo menos 8 caracteres.';
+      return 'Informe um e-mail válido.';
     }
 
     return 'Campo inválido.';
@@ -95,7 +91,7 @@ export class LoginFormComponent implements OnDestroy {
     }
 
     const credentials: LoginCredentialsModel = {
-      email: this.loginForm.controls.email.value,
+      email: this.loginForm.controls.email.value.trim(),
       password: this.loginForm.controls.password.value,
     };
 
