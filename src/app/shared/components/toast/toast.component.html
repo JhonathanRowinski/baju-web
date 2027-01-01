@@ -1,0 +1,27 @@
+@if (toast.current(); as notification) {
+  <div
+    class="toast"
+    [attr.data-type]="notification.type"
+    (mouseenter)="hovered.set(true)"
+    (mouseleave)="hovered.set(false)"
+  >
+    <span class="ds-icon toast-icon" aria-hidden="true">
+      {{ icons[notification.type] }}
+    </span>
+    <div class="toast-content" [attr.role]="notification.type === 'error' ? 'alert' : 'status'">
+      @if (notification.title) {
+        <strong>{{ notification.title }}</strong>
+      }
+      <p>{{ notification.message }}</p>
+    </div>
+    <button
+      type="button"
+      aria-label="Fechar notificação"
+      (focus)="focused.set(true)"
+      (blur)="focused.set(false)"
+      (click)="close()"
+    >
+      <span class="ds-icon" aria-hidden="true">close</span>
+    </button>
+  </div>
+}

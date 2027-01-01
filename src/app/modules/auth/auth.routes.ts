@@ -5,7 +5,11 @@ import { LoginFormComponent } from './components/login-form/login-form.component
 import { RegisterFormComponent } from './components/register-form/register-form.component';
 import { AuthContainerComponent } from './containers/auth.container';
 
-/** Mantém o contêiner de autenticação montado ao navegar entre os formulários públicos. */
+/**
+ * Define as rotas de login e cadastro dentro de `AuthContainerComponent`.
+ *
+ * O `loginGuard` redireciona quem já está autenticado para a página inicial.
+ */
 export const AUTH_ROUTES: Routes = [
   {
     path: '',

@@ -8,7 +8,7 @@
   }
 }
 
-/// Mantém o texto na árvore de acessibilidade e o retira do layout visual.
+/// Oculta o texto na tela e o mantém disponível para leitores de tela.
 @mixin visually-hidden {
   position: absolute;
   width: 1px;

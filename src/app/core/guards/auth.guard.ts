@@ -3,11 +3,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthSession } from '../services/auth-session';
 
 /**
- * Restringe o acesso às rotas protegidas aos usuários cuja
- * sessão foi confirmada pela API.
+ * Decide se o usuário pode abrir uma página protegida.
  *
- * Redireciona usuários não autenticados para o login e bloqueia
- * a navegação enquanto a validade da sessão for indeterminada.
+ * @returns `true` para uma sessão autenticada, a rota de login para uma sessão encerrada
+ *   ou `false` para cancelar a navegação enquanto a sessão estiver indefinida.
  */
 export const authGuard: CanActivateFn = () => {
   const session = inject(AuthSession).currentSession();
@@ -21,8 +20,10 @@ export const authGuard: CanActivateFn = () => {
 };
 
 /**
- * Impede que usuários autenticados acessem as páginas de login e cadastro,
- * redirecionando-os para a página inicial da aplicação.
+ * Decide se o usuário pode abrir o login ou o cadastro.
+ *
+ * @returns A rota inicial se o usuário já estiver autenticado. Nos demais casos, retorna `true`,
+ *   inclusive quando a API ainda não confirmou o estado da sessão.
  */
 export const loginGuard: CanActivateFn = () => {
   const session = inject(AuthSession).currentSession();

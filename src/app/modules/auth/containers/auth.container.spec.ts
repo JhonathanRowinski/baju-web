@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Subject } from 'rxjs';
 
 import { routes } from '../../../app.routes';
+import { ToastService } from '../../../core/services/toast.service';
 import { AuthRepository } from '../../../data/auth/auth.repository';
 
 describe('AuthContainerComponent', () => {
@@ -17,8 +18,10 @@ describe('AuthContainerComponent', () => {
   beforeEach(async () => {
     creation = new Subject<void>();
     register = vi.fn(() => creation);
+
     response = new Subject<void>();
     authenticate = vi.fn(() => response);
+
     await TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -40,6 +43,7 @@ describe('AuthContainerComponent', () => {
       input.value = value;
       input.dispatchEvent(new Event('input'));
     }
+
     fixture.detectChanges();
   }
 
@@ -47,6 +51,7 @@ describe('AuthContainerComponent', () => {
     fixture.nativeElement.querySelector('.auth-switch button').click();
     await fixture.whenStable();
     fixture.detectChanges();
+
     return fixture.nativeElement.querySelector('form');
   }
 
@@ -64,12 +69,14 @@ describe('AuthContainerComponent', () => {
     }
 
     fixture.detectChanges();
+
     return form;
   }
 
   it('validates required fields and returns to login without replacing the artwork', async () => {
     const art = fixture.nativeElement.querySelector('login-art-component');
     const form = await toggleForm();
+
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
@@ -106,6 +113,7 @@ describe('AuthContainerComponent', () => {
   ])('rejects invalid registration input in %s', async (id, value) => {
     const form = await fillRegistration();
     const input = fixture.nativeElement.querySelector('#' + id) as HTMLInputElement;
+
     input.value = value;
     input.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit'));
@@ -124,9 +132,11 @@ describe('AuthContainerComponent', () => {
   it('trims the registration email before submission', async () => {
     const form = await fillRegistration();
     const email = form.querySelector<HTMLInputElement>('#email')!;
+
     email.value = '\u00a0ana@example.com\u00a0';
     email.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit'));
+
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ email: 'ana@example.com' }));
   });
 
@@ -138,9 +148,11 @@ describe('AuthContainerComponent', () => {
   ])('accepts and normalizes the name %s', async (value, expected) => {
     const form = await fillRegistration();
     const name = form.querySelector<HTMLInputElement>('#name')!;
+
     name.value = value;
     name.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit'));
+
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ name: expected }));
   });
 
@@ -149,6 +161,7 @@ describe('AuthContainerComponent', () => {
     (password) => {
       enterCredentials(password);
       fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+
       expect(authenticate).toHaveBeenCalledWith({ email: 'user@example.com', password });
     },
   );
@@ -156,6 +169,7 @@ describe('AuthContainerComponent', () => {
   it('blocks an empty login password', () => {
     enterCredentials('');
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+
     expect(authenticate).not.toHaveBeenCalled();
   });
 
@@ -164,6 +178,7 @@ describe('AuthContainerComponent', () => {
     async (length) => {
       const form = await fillRegistration();
       const password = 'Ab1!' + '😀'.repeat(length - 4);
+
       for (const id of ['password', 'passwordConfirmation']) {
         const input = form.querySelector<HTMLInputElement>('#' + id)!;
         input.value = password;
@@ -175,6 +190,7 @@ describe('AuthContainerComponent', () => {
       expect(form.querySelector('li')?.textContent).toContain('8 caracteres ou mais');
       expect(form.querySelector('#password-error')).toBeNull();
       expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+
       form.dispatchEvent(new Event('submit'));
       expect(register).toHaveBeenCalledWith(expect.objectContaining({ password }));
     },
@@ -207,6 +223,7 @@ describe('AuthContainerComponent', () => {
 
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
+
     expect(form.querySelector('#password-error')).toBeNull();
     expect(form.querySelector('#passwordConfirmation-error')?.textContent?.trim()).toBe(
       'As senhas não coincidem.',
@@ -243,13 +260,16 @@ describe('AuthContainerComponent', () => {
   it('accepts the name limit and cancels a pending registration when leaving the container', async () => {
     const form = await fillRegistration();
     const input = fixture.nativeElement.querySelector('#name') as HTMLInputElement;
+
     input.value = 'Á'.repeat(100);
     input.dispatchEvent(new Event('input'));
     form.dispatchEvent(new Event('submit'));
 
     expect(register).toHaveBeenCalledOnce();
+
     fixture.destroy();
     creation.next();
+
     expect(authenticate).not.toHaveBeenCalled();
     expect(creation.observed).toBe(false);
   });
@@ -257,12 +277,14 @@ describe('AuthContainerComponent', () => {
   it('submits only account data once and delegates login before navigation', async () => {
     const form = await fillRegistration();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
     form.dispatchEvent(new Event('submit'));
     form.dispatchEvent(new Event('submit'));
 
     const credentials = { email: 'user@example.com', password: 'Senha1!a' };
     expect(register).toHaveBeenCalledExactlyOnceWith({ name: 'Ana Silva', ...credentials });
     expect(authenticate).not.toHaveBeenCalled();
+
     creation.next();
     creation.complete();
     fixture.detectChanges();
@@ -270,41 +292,80 @@ describe('AuthContainerComponent', () => {
     expect(authenticate).toHaveBeenCalledExactlyOnceWith(credentials);
     expect(form.querySelector('button:disabled[type="submit"]')).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
+
     response.next();
     response.complete();
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/');
   });
 
+  it.each([
+    [409, 'Usuário já cadastrado.'],
+    [400, 'Informe um e-mail válido.'],
+    [500, 'Não foi possível criar a conta.'],
+  ] as const)('shows the API message after registration fails with %i', async (status, message) => {
+    const form = await fillRegistration();
+
+    form.dispatchEvent(new Event('submit'));
+    creation.error(
+      new HttpErrorResponse({
+        status,
+        error: { statusCode: status, code: null, message, detail: null },
+      }),
+    );
+    fixture.detectChanges();
+
+    expect(form.querySelector('[role="alert"]')?.textContent?.trim()).toBe(message);
+    expect(form.querySelector('button:enabled[type="submit"]')).toBeTruthy();
+    expect(authenticate).not.toHaveBeenCalled();
+  });
+
   it.each([409, 500])('preserves the form after registration failure %i', async (status) => {
     const form = await fillRegistration();
+
     form.dispatchEvent(new Event('submit'));
     creation.error(new HttpErrorResponse({ status }));
     fixture.detectChanges();
 
     expect(authenticate).not.toHaveBeenCalled();
-    expect(form.querySelector('[role="alert"]')?.textContent).toContain(
-      status === 409 ? 'já está cadastrado' : 'Não foi possível criar',
+    expect(form.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'Não foi possível criar a conta. Tente novamente.',
     );
     expect(form.querySelector('button:enabled[type="submit"]')).toBeTruthy();
   });
 
-  it('offers manual login after automatic login fails without resubmitting', async () => {
-    (await fillRegistration()).dispatchEvent(new Event('submit'));
-    creation.next();
-    creation.complete();
-    response.error(new Error('Rejected'));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(TestBed.inject(Router).url).toBe('/login');
+  it.each([null, 'Não foi possível concluir o login.'])(
+    'offers manual login after automatic login fails without resubmitting',
+    async (message) => {
+      (await fillRegistration()).dispatchEvent(new Event('submit'));
+      creation.next();
+      creation.complete();
 
-    const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('login-form-component [role="alert"]')?.textContent).toContain(
-      'Conta criada',
-    );
-    expect(root.querySelector<HTMLInputElement>('#password')?.value).toBe('');
-    expect(root.querySelector('.auth-switch button:enabled')).toBeTruthy();
-    expect(register).toHaveBeenCalledOnce();
-  });
+      response.error(
+        message
+          ? new HttpErrorResponse({
+              status: 500,
+              error: { statusCode: 500, code: null, message, detail: null },
+            })
+          : new Error('Rejected'),
+      );
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(Router).url).toBe('/login');
+
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('login-form-component [role="alert"]')).toBeNull();
+      expect(TestBed.inject(ToastService).current()).toEqual({
+        title: 'Falha no login automático',
+        message: 'Sua conta foi criada. Faça login para continuar.',
+        type: 'error',
+      });
+      expect(root.querySelector<HTMLInputElement>('#password')?.value).toBe('');
+      expect(root.querySelector('.auth-switch button:enabled')).toBeTruthy();
+      expect(register).toHaveBeenCalledOnce();
+    },
+  );
 
   it('submits credentials once while a request is in flight and navigates on success', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -314,6 +375,7 @@ describe('AuthContainerComponent', () => {
     form.dispatchEvent(new Event('submit'));
     form.dispatchEvent(new Event('submit'));
     fixture.detectChanges();
+
     expect(authenticate).toHaveBeenCalledExactlyOnceWith({
       email: 'user@example.com',
       password: 'password123',
@@ -323,7 +385,65 @@ describe('AuthContainerComponent', () => {
     response.next();
     response.complete();
     await fixture.whenStable();
+
     expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it.each([
+    [
+      ' Verifique seus dados e tente novamente. ',
+      'Credenciais inválidas. Verifique seus dados e tente novamente.',
+    ],
+    [null, 'Credenciais inválidas.'],
+    ['   ', 'Credenciais inválidas.'],
+    [42, 'Credenciais inválidas.'],
+  ])(
+    'displays the public login message with detail %j and clears it on retry',
+    (detail, expected) => {
+      enterCredentials();
+      const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+
+      form.dispatchEvent(new Event('submit'));
+      response.error(
+        new HttpErrorResponse({
+          status: 401,
+          error: {
+            statusCode: 401,
+            code: 'INVALID_CREDENTIALS',
+            message: 'Credenciais inválidas.',
+            detail,
+          },
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(form.querySelector('[role="alert"]')?.textContent?.trim()).toBe(expected);
+
+      response = new Subject<void>();
+      form.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(form.querySelector('[role="alert"]')).toBeNull();
+      expect(authenticate).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each([
+    new HttpErrorResponse({ status: 0, error: { message: 'Network error' } }),
+    new HttpErrorResponse({ status: 500, error: { statusCode: 500, message: '  ' } }),
+    new HttpErrorResponse({ status: 500, error: { statusCode: 500, message: ['Invalid'] } }),
+    new HttpErrorResponse({ status: 502, error: '<html>Bad Gateway</html>' }),
+  ])('uses the local login message without a public API message', (error) => {
+    enterCredentials();
+    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+
+    form.dispatchEvent(new Event('submit'));
+    response.error(error);
+    fixture.detectChanges();
+
+    expect(form.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+      'Não foi possível entrar. Tente novamente.',
+    );
   });
 
   it('announces authentication errors and allows retries', async () => {
@@ -353,10 +473,13 @@ describe('AuthContainerComponent', () => {
       enterCredentials(' ');
       const root = fixture.nativeElement as HTMLElement;
       const email = root.querySelector<HTMLInputElement>('#email')!;
+
       email.value = value;
       email.dispatchEvent(new Event('input'));
       fixture.detectChanges();
+
       expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+
       root.querySelector('form')!.dispatchEvent(new Event('submit'));
       expect(authenticate).toHaveBeenCalledWith({ email: value, password: ' ' });
     },
@@ -368,10 +491,12 @@ describe('AuthContainerComponent', () => {
       enterCredentials();
       const root = fixture.nativeElement as HTMLElement;
       const email = root.querySelector<HTMLInputElement>('#email')!;
+
       email.value = value;
       email.dispatchEvent(new Event('input'));
       root.querySelector('form')!.dispatchEvent(new Event('submit'));
       fixture.detectChanges();
+
       expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
       expect(root.querySelector('#email-error')?.textContent?.trim()).toBe(
         value.trim() ? 'Informe um e-mail válido.' : 'Informe seu email.',
@@ -383,6 +508,7 @@ describe('AuthContainerComponent', () => {
   it('toggles password visibility without submitting and marks the visual controls as unavailable', () => {
     const root = fixture.nativeElement as HTMLElement;
     const password = root.querySelector<HTMLInputElement>('#password')!;
+
     root.querySelector<HTMLButtonElement>('[aria-controls="password"]')!.click();
     fixture.detectChanges();
 

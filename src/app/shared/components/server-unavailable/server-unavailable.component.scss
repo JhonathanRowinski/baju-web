@@ -1,0 +1,109 @@
+@use 'styles/index' as ds;
+
+// Reduz a inclinação da cúpula suavemente quando o usuário pede para recarregar a página.
+@property --baju-shade-amplitude {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+main {
+  @include ds.flex(column, center, center, var(--spacing-3));
+  min-block-size: 100dvh;
+  padding: min(5dvh, var(--spacing-6)) var(--spacing-4);
+  text-align: center;
+  text-wrap: balance;
+}
+
+h1 {
+  @include ds.heading-lg(var(--font-family-body));
+  font-size: clamp(var(--font-size-lg), 3.75vw, 1.625rem);
+  font-weight: var(--font-weight-semibold);
+}
+
+p {
+  @include ds.subtitle;
+  max-inline-size: 29rem;
+}
+
+button {
+  margin-block-start: var(--spacing-3);
+  inline-size: min(100%, 12.5rem);
+  padding-inline: var(--spacing-1);
+  font-size: var(--font-size-sm-plus);
+  gap: var(--spacing-2);
+}
+
+.lamp {
+  inline-size: min(100%, clamp(7.5rem, 27.5dvh, 13.75rem));
+}
+
+.shade {
+  // A borda inferior da cúpula toca a haste em (342, 224) no viewBox oficial.
+  transform-box: fill-box;
+  transform-origin: 94px 60px;
+  transform: rotate(-14deg);
+  animation: nod 4.5s ease-in-out infinite;
+  transition: --baju-shade-amplitude 420ms ease-in-out;
+
+  &.raised {
+    --baju-shade-amplitude: 0;
+    animation-play-state: paused;
+  }
+}
+
+.dark-stand {
+  display: none;
+}
+
+:host-context([data-theme='dark']),
+:host-context(.dark:not([data-theme])) {
+  .shade {
+    stroke: var(--color-neutral-700);
+  }
+
+  .light-stand {
+    display: none;
+  }
+
+  .dark-stand {
+    display: inline;
+  }
+}
+
+button[aria-busy='true'] {
+  background: var(--color-button-outline-background);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes nod {
+  0%,
+  10%,
+  80%,
+  100% {
+    transform: rotate(calc(-14deg * var(--baju-shade-amplitude)));
+  }
+  42%,
+  51% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@include ds.reduced-motion {
+  .shade,
+  .spinning {
+    animation: none;
+    transition: none;
+  }
+}

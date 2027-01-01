@@ -18,8 +18,8 @@
 ///
 /// @param {Number | String | List} $columns - Definição das colunas da grade.
 /// @param {Number | String} $gap - Espaçamento entre linhas e colunas.
-/// @param {String} $align - Alinhamento dos itens no eixo de bloco.
-/// @param {String} $justify - Alinhamento dos itens no eixo de texto.
+/// @param {String} $align - Posição vertical dos itens dentro das células na escrita horizontal.
+/// @param {String} $justify - Posição horizontal dos itens dentro das células na escrita horizontal.
 @mixin grid($columns: 1fr, $gap: 0, $align: stretch, $justify: stretch) {
   display: grid;
   grid-template-columns: $columns;

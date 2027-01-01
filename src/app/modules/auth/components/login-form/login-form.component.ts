@@ -9,7 +9,11 @@ import { emailValidator } from '../../../../shared/validators/validation-pattern
 import { LoginHandler } from '../../handlers/login.handler';
 import type { LoginCredentialsModel } from '../../models/login-credentials.model';
 
-/** Valida as credenciais de entrada e encaminha o envio ao handler de login. */
+/**
+ * Exibe o formulário de login, valida o e-mail e exige uma senha preenchida.
+ *
+ * Envia as credenciais ao `LoginHandler` e mostra a mensagem de erro se a tentativa falhar.
+ */
 @Component({
   selector: 'login-form-component',
   standalone: true,
@@ -18,16 +22,19 @@ import type { LoginCredentialsModel } from '../../models/login-credentials.model
   styleUrl: './login-form.component.scss',
 })
 export class LoginFormComponent implements OnDestroy {
+  /** Handler que envia as credenciais e informa o resultado da tentativa de login. */
   private readonly loginHandler = inject(LoginHandler);
+
+  /** Recebe o e-mail e a senha a cada envio válido do formulário de login. */
   private readonly loginRequests = new Subject<LoginCredentialsModel>();
 
-  /** Bloqueia novos envios enquanto o handler processa os dados. */
+  /** Indica se a tentativa de login ainda está em andamento. */
   protected readonly isSubmittingLogin = this.loginHandler.isSubmittingLogin;
 
-  /** Apresenta a falha identificada pelo handler. */
+  /** Mensagem da última falha de login ou `null` quando não há erro para exibir. */
   protected readonly loginErrorMessage = this.loginHandler.loginErrorMessage;
 
-  /** Grupo de Reactive Forms que concentra os valores e as regras dos campos. */
+  /** Campos de e-mail e senha do login, com os valores e as regras de validação de cada um. */
   public readonly loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -40,7 +47,7 @@ export class LoginFormComponent implements OnDestroy {
     }),
   });
 
-  /** Ignora envios repetidos e cancela a operação ao sair da rota. */
+  /** Envia uma tentativa de login por vez e cancela a inscrição quando o formulário é destruído. */
   constructor() {
     this.loginRequests
       .pipe(
@@ -50,16 +57,16 @@ export class LoginFormComponent implements OnDestroy {
       .subscribe();
   }
 
-  /** Evita reapresentar uma falha anterior ao retornar ao formulário. */
+  /** Limpa a mensagem de erro ao sair do login para que ela não reapareça na próxima visita. */
   ngOnDestroy(): void {
     this.loginErrorMessage.set(null);
   }
 
   /**
-   * Seleciona a mensagem de validação individual após o campo ser marcado como `touched`.
+   * Escolhe a mensagem de erro do campo de login indicado.
    *
-   * @param field - Campo do formulário cujo estado será consultado.
-   * @returns Mensagem correspondente ao erro ou `null` quando não há mensagem a exibir.
+   * @param field - Campo de e-mail ou senha consultado pelo formulário.
+   * @returns Mensagem do erro ou `null` se o campo for válido ou ainda não estiver marcado como tocado.
    */
   public getValidationMessage(field: 'email' | 'password'): string | null {
     const control = this.loginForm.controls[field];
@@ -79,7 +86,11 @@ export class LoginFormComponent implements OnDestroy {
     return 'Campo inválido.';
   }
 
-  /** Exibe os erros pendentes ou encaminha as credenciais validadas ao handler. */
+  /**
+   * Mostra os erros de preenchimento ou envia o e-mail e a senha para autenticação.
+   *
+   * Ignora o envio se já houver uma tentativa em andamento.
+   */
   public submitForm(): void {
     if (this.isSubmittingLogin()) {
       return;
@@ -90,6 +101,7 @@ export class LoginFormComponent implements OnDestroy {
       return;
     }
 
+    // O login remove espaços das extremidades do e-mail e preserva a senha como foi digitada.
     const credentials: LoginCredentialsModel = {
       email: this.loginForm.controls.email.value.trim(),
       password: this.loginForm.controls.password.value,

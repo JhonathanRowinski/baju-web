@@ -1,9 +1,8 @@
 /**
- * Representa o estado de autenticação do usuário no frontend,
- * determinado a partir da validação da sessão pela API.
+ * Indica o que a aplicação sabe sobre o acesso do usuário.
  *
- * - unverified: a sessão ainda não foi verificada.
- * - authenticated: a API confirmou uma sessão válida.
- * - unauthenticated: não existe uma sessão válida ou recuperável.
+ * - `unverified` indica que a consulta ainda não terminou ou falhou sem confirmar o acesso.
+ * - `authenticated` indica que a API confirmou o login ou a sessão atual.
+ * - `unauthenticated` indica que o usuário saiu ou que a API rejeitou a renovação da sessão.
  */
 export type AuthSessionModel = 'unverified' | 'authenticated' | 'unauthenticated';

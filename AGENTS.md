@@ -267,21 +267,22 @@ Evite `isAuthenticated$` para um Signal ou `sessionEnded$` para o próprio Subje
 
 **Formatação obrigatória de `.pipe()`**
 
-Inicie cada `.pipe(` em uma nova linha, com dois espaços de recuo em relação à instrução que inicia o encadeamento. Alinhe as chamadas encadeadas no mesmo nível. Coloque cada operador em uma linha própria, com dois espaços de recuo em relação a `.pipe(`. Termine cada operador com vírgula, inclusive o último. Feche a chamada em uma linha separada, alinhada com `.pipe(`. Aplique a regra também a fluxos internos e chamadas com um único operador. Após usar o formatador, confira se essas quebras foram preservadas.
+Em requisições, mantenha a chamada na linha do `return` e coloque `.pipe(` na linha seguinte, alinhado com o `return`. Nos demais encadeamentos, inicie `.pipe(` em uma nova linha, com dois espaços de recuo em relação à instrução inicial. Alinhe as chamadas encadeadas no mesmo nível. Coloque cada operador em uma linha própria, com dois espaços de recuo em relação a `.pipe(`. Termine cada operador com vírgula, inclusive o último. Feche a chamada em uma linha separada, alinhada com `.pipe(`. Aplique a regra também a fluxos internos e chamadas com um único operador. Após usar o formatador, confira se essas quebras foram preservadas.
 
 ```typescript
-return this.authService.revoke()
-  .pipe(
-    takeLast(1),
-    tap(() => this.authSession.clearSession()),
-  );
+return this.repository.session()
+.pipe(
+  takeLast(1),
+  tap(() => this.session.setSession()),
+  catchError(() => EMPTY),
+);
 ```
 
 ```typescript
 return this.authRepository.login(credentials)
-  .pipe(
-    tap(() => this.authSession.setSession()),
-  );
+.pipe(
+  tap(() => this.authSession.setSession()),
+);
 ```
 
 Escolha o operador pelo comportamento esperado durante a concorrência. Use `exhaustMap` para ignorar cliques durante uma operação completa, `switchMap` quando uma emissão substitui o trabalho anterior, `concatMap` para preservar a fila e `mergeMap` para tarefas independentes que podem ocorrer em paralelo. No login, a preparação do CSRF emite uma vez e o `switchMap` inicia a etapa dependente.
@@ -368,6 +369,16 @@ O inicializador aguarda a consulta de sessão. Uma confirmação HTTP 204 permit
 - O `AuthSession` mantém o estado e notifica cancelamentos. Os guards decidem a entrada nas rotas. O efeito do `AppComponent` aguarda o fim da navegação e redireciona somente em `unauthenticated` quando a rota ativa ou um ancestral usa `authGuard`. Preserve as rotas públicas. Não replique essa decisão nas páginas.
 
 ## 8. Angular, formulários e componentes compartilhados
+
+**Indentação de interpolações em templates**
+
+Quando a interpolação for o conteúdo do elemento, mantenha a abertura da tag em uma linha, a interpolação completa em outra com dois espaços de recuo e o fechamento alinhado à abertura. Mantenha as chaves duplas junto da expressão, com um espaço interno de cada lado. Confira o resultado após a formatação automática.
+
+```html
+<span aria-live="polite">
+  {{ loading() ? 'Carregando…' : 'Tentar novamente' }}
+</span>
+```
 
 Utilize componentes standalone, templates e SCSS separados. Preserve DI, signals, Observables e detecção de mudanças conforme padrão local. Não migre APIs por preferência pessoal.
 
@@ -483,6 +494,15 @@ Documentação autoral em PT-BR; símbolos, arquivos, comandos, chaves, contrato
 
 JavaDoc, neste contexto, corresponde a JSDoc/TSDoc (`/** ... */`). Explique **o que faz, sua responsabilidade e como participa do fluxo ou arquitetura**. Use linguagem técnica, impessoal, no presente, e crases para identificadores.
 
+Comece pelo significado da declaração. Quem lê apenas o comentário deve entender para que ela serve.
+
+- Em propriedades e variáveis, diga qual informação está guardada. Para um booleano, descreva a situação em que ele vale `true`. Explique valores ausentes ou unidades quando forem relevantes.
+- Em eventos, indique o que provoca a emissão e quais dados o ouvinte recebe.
+- Em métodos, descreva a ação e o resultado. Mantenha os parâmetros na ordem da assinatura e explique o retorno, inclusive quando a operação pode concluir sem emitir.
+- Em classes e componentes, explique a responsabilidade principal. Acrescente a etapa do fluxo quando ela ajudar a entender o uso. Um componente genérico deve fazer sentido fora da tela que o utiliza hoje.
+
+Por exemplo, no toast, documente `hovered` como `/** Indica se o cursor do mouse está sobre o toast. */`. Explique quando o fechamento automático é interrompido junto ao método que controla o temporizador.
+
 ### 11.1. Estrutura
 
 ```typescript
@@ -501,7 +521,7 @@ JavaDoc, neste contexto, corresponde a JSDoc/TSDoc (`/** ... */`). Explique **o 
 - Segundo parágrafo: contexto de uso, responsabilidade, relação com outras camadas ou efeito relevante. Pode ser omitido se o primeiro já fornecer contexto suficiente.
 - Tags: `@param` para parâmetros relevantes; `@returns` quando houver retorno; `@throws` somente para exceções efetivamente lançadas; `@remarks`, `@example`, `@see` quando agregarem informação. Preserve nomes e sintaxe em inglês. Erros emitidos por Observables não são necessariamente exceções síncronas.
 - Não repita tipos já expressos pelo TypeScript. Não use `@returns` em métodos `void` sem finalidade. Documente apenas parâmetros existentes e respeite a assinatura.
-- Documente classes, componentes, interfaces, DTOs, métodos públicos e métodos privados relevantes, bem como estados e propriedades cuja finalidade contextual não seja evidente. Não documente toda variável local trivial.
+- Documente classes, componentes, interfaces, DTOs, métodos públicos e privados, propriedades, constantes e variáveis. Use JSDoc nas declarações e comentários curtos junto às variáveis locais para explicar sua finalidade no fluxo. Evite repetir o nome ou o tipo. Em declarações relacionadas, explique o contexto comum uma única vez.
 - Comentários curtos podem ocupar uma linha. Métodos centrais e fluxos complexos merecem mais contexto. Não imponha tamanho arbitrário nem comentários extensos para operações triviais.
 
 ### 11.2. Exemplos
@@ -510,11 +530,10 @@ Classe/componente:
 
 ```typescript
 /**
- * Componente compartilhado responsável pela apresentação e interação
- * dos campos de entrada de texto.
+ * Exibe um campo de texto, e-mail ou senha e a mensagem de erro fornecida pelo formulário.
  *
- * Integra-se ao Angular Reactive Forms por meio de `ControlValueAccessor`,
- * permitindo a reutilização sem assumir as regras do formulário consumidor.
+ * Usa `ControlValueAccessor` para receber valores do Angular Forms e informar as edições do usuário.
+ * O formulário define as regras de validação e quando mostrar os erros.
  */
 ```
 
@@ -567,6 +586,8 @@ Documente a assinatura efetiva; o trecho ilustra o padrão. Comentários HTML/CS
 
 ## 12. Testes e validação
 
+Nos specs, agrupe por contexto. Mantenha juntas as instruções da mesma etapa e as asserções relacionadas. Separe com uma linha em branco a preparação, a ação e a verificação quando representarem etapas distintas. Em fluxos com várias interações, separe cada mudança de cenário.
+
 Para cada componente novo, crie o arquivo `.component.scss` mesmo que vazio e o `.component.spec.ts` com pelo menos o teste padrão `should create`.
 
 Utilize o runner, scripts e convenções existentes. Teste contratos públicos, não detalhes privados; use doubles para dependências externas em testes unitários. Cubra:
@@ -606,10 +627,10 @@ Antes de concluir, confira cada item aplicável e registre na entrega qualquer v
 
 - [ ] Comparei o estado inicial e final do Git, incluindo arquivos novos, e preservei as alterações manuais.
 - [ ] Conferi contratos e consumidores, responsabilidades de cada camada, escopo dos providers e ausência de dependências desnecessárias.
-- [ ] Revisei nomes em inglês, sufixos de Observables, visibilidade, ordem de inicialização, imports, indentação e quebras de linha.
+- [ ] Revisei nomes em inglês, sufixos de Observables, visibilidade, ordem de inicialização, imports, indentação, agrupamento por contexto nos specs e quebras de linha de cada `.pipe(` após a formatação.
 - [ ] Verifiquei sucesso, erro, cancelamento, concorrência e descarte de inscrições. Para autenticação, conferi também 401 tardio, renovação única, encerramento e navegação pública e protegida.
 - [ ] Conferi acessibilidade, responsividade, temas e componentes compartilhados nas telas afetadas.
-- [ ] Revisei JSDoc, comentários, exemplos e referências, incluindo parâmetros, retornos e exceções reais.
+- [ ] Revisei a documentação dos métodos, propriedades, constantes e variáveis, incluindo parâmetros, retornos, exceções reais, exemplos e referências.
 - [ ] Executei os testes pertinentes e o build, verifiquei o resultado de cada comando e revisei o diff final.
 - [ ] Informei mudanças, decisões e limitações sem publicar alterações sem autorização.
 

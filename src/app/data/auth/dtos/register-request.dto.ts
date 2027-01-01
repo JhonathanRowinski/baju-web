@@ -1,9 +1,11 @@
-/** Reúne os dados do cadastro público sem incluir a confirmação de senha. */
+/** Define os campos que o `AuthService` envia à API para criar uma conta. */
 export interface RegisterRequestDTO {
-  /** Nome informado para a nova conta. */
+  /** Nome que a API deve salvar na nova conta. */
   name: string;
-  /** Endereço de e-mail que identifica a nova conta na API. */
+
+  /** E-mail que identificará a conta nos próximos logins. */
   email: string;
-  /** Senha enviada para a criação da conta. */
+
+  /** Senha escolhida pelo usuário para acessar a nova conta. */
   password: string;
 }

@@ -1,40 +1,49 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, finalize, switchMap, type Observable } from 'rxjs';
 
+import { getApiErrorMessage } from '../../../core/models/error-response.model';
+import { ToastService } from '../../../core/services/toast.service';
 import { AuthRepository } from '../../../data/auth/auth.repository';
 import type { RegisterCredentialsModel } from '../models/register-credentials.model';
 import { LoginHandler } from './login.handler';
 
-/** Coordena o cadastro e delega a autenticação da nova conta ao fluxo de login. */
+/**
+ * Cria a conta e tenta entrar com as mesmas credenciais.
+ *
+ * Se a conta já foi criada e apenas o login falhar, orienta o usuário a entrar manualmente.
+ */
 @Injectable()
 export class RegisterHandler {
-  /** Mantém o envio bloqueado até o fim do cadastro e do login automático. */
+  /** Indica se a criação da conta ou o login automático ainda está em andamento. */
   readonly isSubmittingRegister = signal(false);
 
-  /** Mensagem apresentada quando a criação da conta falha. */
+  /** Mensagem exibida no formulário quando a criação da conta falha ou `null` se não houver erro. */
   readonly registerErrorMessage = signal<string | null>(null);
 
   /**
-   * Reúne as operações independentes de cadastro e autenticação.
+   * Recebe os serviços usados no cadastro e na primeira tentativa de login.
    *
-   * @param authRepository Prepara o CSRF e solicita o cadastro.
-   * @param loginHandler Confirma a sessão e conduz o usuário à página inicial.
-   * @param router Conduz ao login manual se a autenticação automática falhar.
+   * @param authRepository Prepara a proteção CSRF e envia os dados da nova conta à API.
+   * @param loginHandler Autentica o usuário com o e-mail e a senha do cadastro.
+   * @param router Abre o formulário de login se a entrada automática falhar.
+   * @param toast Exibe a orientação para entrar manualmente, inclusive após a troca de página.
    */
   constructor(
     private readonly authRepository: AuthRepository,
     private readonly loginHandler: LoginHandler,
     private readonly router: Router,
+    private readonly toast: ToastService,
   ) {}
 
   /**
-   * Inicia o login somente após a criação da conta. Se a autenticação falhar,
-   * apresenta a entrada manual sem repetir o cadastro.
+   * Solicita a criação da conta e tenta fazer login assim que a API confirma o cadastro.
    *
-   * @param registration Nome e credenciais validados pelo formulário.
-   * @returns Confirmação do acesso ou conclusão sem emissão após tratar a falha.
+   * Se a criação falhar, mostra o erro no formulário. Se apenas o login falhar, abre a tela
+   * de login e exibe um toast informando que a conta já foi criada.
+   *
+   * @param registration Nome, e-mail e senha validados no cadastro.
+   * @returns Emite a confirmação do login automático ou conclui sem emitir após tratar uma falha.
    */
   register(registration: RegisterCredentialsModel): Observable<void> {
     this.isSubmittingRegister.set(true);
@@ -45,18 +54,17 @@ export class RegisterHandler {
     return this.authRepository.register(registration)
       .pipe(
         catchError((error: unknown) => {
-          const conflict = error instanceof HttpErrorResponse && error.status === 409;
           this.registerErrorMessage.set(
-            conflict
-              ? 'Este e-mail já está cadastrado.'
-              : 'Não foi possível criar a conta. Tente novamente.',
+            getApiErrorMessage(error) ?? 'Não foi possível criar a conta. Tente novamente.',
           );
           return EMPTY;
         }),
         switchMap(() => this.loginHandler.authenticate({ email, password })),
         catchError(() => {
-          this.loginHandler.loginErrorMessage.set(
-            'Conta criada, mas não foi possível entrar automaticamente. Faça login para continuar.',
+          this.toast.show(
+            'Sua conta foi criada. Faça login para continuar.',
+            'Falha no login automático',
+            'error',
           );
           void this.router.navigateByUrl('/login', { replaceUrl: true });
           return EMPTY;

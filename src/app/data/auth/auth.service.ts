@@ -7,86 +7,81 @@ import type { LoginRequestDTO } from './dtos/login-request.dto';
 import type { RegisterRequestDTO } from './dtos/register-request.dto';
 
 /**
- * Centraliza a comunicação com os endpoints de autenticação da API.
+ * Envia à API as requisições de cadastro, login e gerenciamento da sessão.
  *
- * Disponibiliza as operações de verificação, abertura, renovação e
- * encerramento de sessões, cujo gerenciamento de credenciais é
- * realizado pelo backend através de cookies HttpOnly.
+ * O navegador envia os cookies de autenticação definidos pela API. As chamadas retornam ao
+ * `AuthRepository`, que coordena a ordem das operações e o estado da sessão.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  /** URL base dos endpoints de autenticação da API. */
+  /** Endereço comum a todas as rotas de autenticação da API. */
   private readonly endpoint = `${environment.apiBaseUrl}/auth`;
 
-  /** @param httpClient Cliente que aplica a política de credenciais e o cabeçalho XSRF. */
+  /**
+   * Recebe o cliente HTTP configurado pela aplicação.
+   *
+   * @param httpClient Cliente que envia as requisições pelo interceptor de autenticação.
+   */
   constructor(private readonly httpClient: HttpClient) {}
 
   /**
-   * Solicita à API a inicialização da pré-sessão necessária
-   * para a proteção CSRF do cadastro e do login.
+   * Pede à API que prepare os cookies de proteção CSRF antes do login ou do cadastro.
    *
-   * @returns Observable cuja resposta bem-sucedida confirma
-   * a preparação ou a preservação dos cookies existentes.
+   * @returns Emite uma confirmação sem corpo quando a API prepara ou mantém os cookies.
+   *   Se a preparação falhar, repassa o erro HTTP.
    */
   initializePreSession(): Observable<void> {
     return this.httpClient.get<void>(`${this.endpoint}/csrf`);
   }
 
   /**
-   * Consulta a validade da sessão atual junto à API.
+   * Pergunta à API se os cookies do navegador identificam uma sessão válida.
    *
-   * Utilizado durante a inicialização da aplicação para verificar
-   * se o usuário possui uma sessão autenticada.
-   *
-   * @returns Confirmação HTTP 204 sem corpo, inclusive após uma renovação.
+   * @returns Emite uma confirmação sem corpo no HTTP 204. Pode terminar sem emitir se a sessão
+   *   for encerrada durante a consulta. As demais falhas são repassadas ao repository.
    */
   session(): Observable<void> {
     return this.httpClient.get<void>(`${this.endpoint}/session`);
   }
 
   /**
-   * Envia o cadastro público sem iniciar uma sessão.
+   * Envia os dados para criar uma conta. O login é solicitado em uma chamada separada.
    *
-   * @param request Nome e credenciais da nova conta.
-   * @returns Confirmação sem corpo ou a falha da operação.
+   * @param request Nome, e-mail e senha da nova conta.
+   * @returns Emite a confirmação da criação da conta ou repassa o erro HTTP.
    */
   register(request: RegisterRequestDTO): Observable<void> {
     return this.httpClient.post<void>(`${this.endpoint}/register`, request);
   }
 
   /**
-   * Envia as credenciais do usuário para autenticação na API.
+   * Envia o e-mail e a senha para a API iniciar uma sessão.
    *
-   * Quando as credenciais são válidas, o backend estabelece a sessão
-   * e disponibiliza os tokens através dos respectivos cookies.
+   * Se o login for aceito, a API define os cookies de autenticação no navegador.
    *
-   * @param request Credenciais fornecidas pelo usuário.
-   * @returns Observable cuja resposta bem-sucedida confirma o login.
+   * @param request Credenciais usadas para entrar na conta.
+   * @returns Emite a confirmação do login ou repassa o erro HTTP.
    */
   login(request: LoginRequestDTO): Observable<void> {
     return this.httpClient.post<void>(`${this.endpoint}/login`, request);
   }
 
   /**
-   * Solicita a renovação da sessão através do refresh token
-   * apresentado pelo navegador.
+   * Solicita novas credenciais usando o refresh token enviado pelo navegador.
    *
-   * Quando a renovação é bem-sucedida, o backend rotaciona as
-   * credenciais e atualiza os cookies de autenticação.
-   *
-   * @returns Observable cuja resposta bem-sucedida confirma a renovação.
+   * @returns Emite uma confirmação quando a API atualiza os cookies ou repassa o erro HTTP.
    */
   refresh(): Observable<void> {
     return this.httpClient.post<void>(`${this.endpoint}/refresh`, {});
   }
 
   /**
-   * Solicita o encerramento da sessão atual, revogando sua validade
-   * no backend e removendo os cookies de autenticação e proteção CSRF.
+   * Solicita à API que encerre a sessão e remova os cookies de autenticação e de proteção CSRF.
    *
-   * @returns Observable cuja resposta bem-sucedida confirma o encerramento da sessão.
+   * @returns Emite a confirmação da saída ou repassa o erro HTTP. Pode terminar sem emitir
+   *   se a sessão for encerrada enquanto a chamada estiver em andamento.
    */
   revoke(): Observable<void> {
     return this.httpClient.post<void>(`${this.endpoint}/logout`, {});

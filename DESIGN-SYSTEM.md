@@ -649,7 +649,7 @@ Implementação em [`_links.scss`](src/styles/components/_links.scss). `.ds-link
 
 ### Ícones
 
-Implementação em [`_fonts.scss`](src/styles/_fonts.scss). `.ds-icon` ativa ligaduras da fonte Material Symbols Outlined, com peso 400, tamanho e largura `--size-icon-md` (20 px), entrelinha 1, espaçamento de letras normal, `inline-block`, direção `ltr`, sem quebra e com excedente recortado. Herda a cor do contexto. A fonte local inclui `lock`, `mail`, `person`, `visibility` e `visibility_off`. Ícones decorativos ficam fora da árvore de acessibilidade com `aria-hidden="true"`.
+Implementação em [`_fonts.scss`](src/styles/_fonts.scss). `.ds-icon` ativa ligaduras da fonte Material Symbols Outlined, com peso 400, tamanho e largura `--size-icon-md` (20 px), entrelinha 1, espaçamento de letras normal, `inline-block`, direção `ltr`, sem quebra e com excedente recortado. Herda a cor do contexto. A fonte local inclui `cancel`, `check_circle`, `close`, `info`, `lock`, `mail`, `person`, `progress_activity`, `refresh`, `visibility`, `visibility_off` e `warning`. Ícones decorativos ficam fora da árvore de acessibilidade com `aria-hidden="true"`.
 
 ```html
 <span class="ds-icon" aria-hidden="true">person</span>
@@ -757,6 +757,16 @@ export class ContactFormComponent {
   @include ds.grid($gap: var(--spacing-4));
 }
 ```
+
+## Indisponibilidade do servidor
+
+A [tela de indisponibilidade](src/app/shared/components/server-unavailable/server-unavailable.component.html) reutiliza os contornos dos dois símbolos oficiais do Baju. A cúpula apagada gira sobre a haste em ciclos de 4,5 segundos. Ao clicar em **Tentar novamente**, o usuário solicita uma recarga completa da página. Até o navegador substituir a tela, o botão `outline` fica desabilitado, mostra `progress_activity` no lugar de `refresh` e a cúpula se ergue. Com movimento reduzido, a ilustração permanece inclinada e estática.
+
+## Notificações temporárias
+
+O [toast](src/app/shared/components/toast/toast.component.ts) fica na raiz, fora do conteúdo da rota. Use `ToastService.show(mensagem, título, tipo)` para apresentar uma mensagem de texto por vez. As variantes são `error` (vermelho), `success` (verde), `info` (azul, padrão) e `warning` (amarelo). O título é opcional. A faixa lateral e o ícone usam a cor da variante sobre a superfície neutra do tema.
+
+O aviso fecha pelo botão de fechar ou após sete segundos. O aviso permanece aberto enquanto o cursor estiver sobre ele ou o botão de fechar tiver foco. O prazo de sete segundos recomeça quando o cursor está fora do aviso e o botão está sem foco. O erro de login automático após o cadastro usa esse aviso. Os erros de envio manual permanecem nos formulários.
 
 ## Reutilização e evolução
 
@@ -916,7 +926,7 @@ O [`index.html`](src/index.html) registra `baju-icon-light.svg` como favicon pad
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Inter                     | [`inter.woff2`](src/assets/fonts/inter/inter.woff2), [SIL Open Font License](src/assets/fonts/inter/OFL.txt)                                              | Estilo normal, pesos variáveis 100–900 e `font-display: swap`. Família padrão da interface.                                    |
 | Montserrat                | [`montserrat.woff2`](src/assets/fonts/montserrat/montserrat.woff2), [SIL Open Font License](src/assets/fonts/montserrat/OFL.txt)                          | Estilo normal, pesos variáveis 100–900 e `font-display: swap`. Família de marca para aplicação tipográfica, como `heading-lg`. |
-| Material Symbols Outlined | [`material-symbols.woff2`](src/assets/fonts/material-symbols/material-symbols.woff2), [Apache License 2.0](src/assets/fonts/material-symbols/LICENSE.txt) | Estilo normal, peso 400 e `font-display: block`. Subconjunto de cinco ligaduras utilizado por `.ds-icon`.                      |
+| Material Symbols Outlined | [`material-symbols.woff2`](src/assets/fonts/material-symbols/material-symbols.woff2), [Apache License 2.0](src/assets/fonts/material-symbols/LICENSE.txt) | Estilo normal, peso 400 e `font-display: block`. Subconjunto de doze ligaduras utilizado por `.ds-icon`.                      |
 
 Use os pesos e famílias do catálogo para novos estilos de interface. Para identificar provedores, use os recursos específicos [`google.png`](src/assets/icons/providers/google.png) e [`microsoft.svg`](src/assets/icons/providers/microsoft.svg). O login exibe os arquivos junto aos textos Google e Outlook, com `alt=""` porque os botões já têm nome. As marcas de terceiros seguem as orientações publicadas por seus titulares. [Google](https://developers.google.com/identity/branding-guidelines) · [Microsoft](https://learn.microsoft.com/entra/identity-platform/howto-add-branding-in-apps)
 

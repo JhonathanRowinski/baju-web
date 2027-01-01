@@ -20,19 +20,21 @@ import type { LoginRequestDTO } from './dtos/login-request.dto';
 import type { RegisterRequestDTO } from './dtos/register-request.dto';
 
 /**
- * Coordena as operações que dependem da ordem das requisições ou da sessão atual.
- * A instância global compartilha a renovação entre o inicializador e as rotas carregadas sob demanda.
+ * Organiza as chamadas à API necessárias para criar contas, entrar, renovar o acesso e sair.
+ *
+ * Prepara a proteção CSRF antes do login e do cadastro. Quando várias chamadas precisam renovar
+ * o acesso ao mesmo tempo, todas aguardam a mesma resposta da API.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthRepository {
-  /** Referência mantida somente enquanto a API está renovando as credenciais. */
+  /** Renovação em andamento ou `undefined` quando não há uma chamada de renovação pendente. */
   private refreshInFlight$?: Observable<void>;
 
   /**
-   * Reúne o transporte HTTP e o estado compartilhado pelas operações de sessão.
+   * Recebe o cliente da API e o estado local da sessão.
    *
-   * @param authService Executa as chamadas HTTP de autenticação.
-   * @param authSession Mantém o estado e sinaliza o encerramento das operações pendentes.
+   * @param authService Envia as requisições de autenticação à API.
+   * @param authSession Registra renovações de credenciais e avisa quando a sessão termina.
    */
   constructor(
     private readonly authService: AuthService,
@@ -40,19 +42,22 @@ export class AuthRepository {
   ) {}
 
   /**
-   * Consulta o acesso pelo mesmo interceptor usado nas demais operações protegidas.
+   * Consulta a API para verificar se o usuário continua autenticado.
    *
-   * @returns Confirmação sem corpo quando a API reconhece a sessão.
+   * Se o access token for rejeitado, o interceptor pode renovar o acesso e repetir a consulta.
+   *
+   * @returns Emite a confirmação da sessão sem corpo de resposta. Se a sessão for encerrada,
+   *   a consulta pode terminar sem emitir. As demais falhas chegam a quem fez a consulta.
    */
   session(): Observable<void> {
     return this.authService.session();
   }
 
   /**
-   * Prepara o CSRF antes de solicitar a criação da conta.
+   * Prepara o cookie CSRF antes de enviar os dados da nova conta.
    *
-   * @param request Nome e credenciais da nova conta.
-   * @returns Confirmação sem corpo ou a falha da operação.
+   * @param request Nome, e-mail e senha que a API usará para criar a conta.
+   * @returns Emite a confirmação do cadastro ou repassa o erro da preparação ou da criação da conta.
    */
   register(request: RegisterRequestDTO): Observable<void> {
     return this.authService
@@ -63,10 +68,10 @@ export class AuthRepository {
   }
 
   /**
-   * Aguarda o pré-CSRF para que o HttpClient encontre o cookie ao enviar as credenciais.
+   * Prepara o cookie CSRF antes de enviar as credenciais de login.
    *
-   * @param request E-mail e senha recebidos do fluxo de login.
-   * @returns Confirmação do login ou a falha de qualquer uma das etapas.
+   * @param request E-mail e senha da conta que o usuário quer acessar.
+   * @returns Emite a confirmação do login ou repassa o erro da preparação ou da autenticação.
    */
   login(request: LoginRequestDTO): Observable<void> {
     return this.authService
@@ -77,12 +82,14 @@ export class AuthRepository {
   }
 
   /**
-   * Compartilha a rotação em curso mesmo que um dos consumidores desista.
-   * O sucesso atualiza o marcador antes de liberar as chamadas em espera. Uma rejeição
-   * definitiva do refresh token encerra a sessão e cancela as operações pendentes.
-   * Outras falhas chegam aos consumidores sem alterar o estado da sessão.
+   * Renova as credenciais uma única vez para todas as requisições que aguardam acesso.
    *
-   * @returns Confirmação que libera a repetição de cada requisição pelo interceptor.
+   * A renovação continua se um dos interessados deixar de aguardá-la. Quando a API aceita a
+   * renovação, o interceptor pode repetir as chamadas pendentes. Se a API rejeitar o refresh
+   * token, o repository encerra a sessão e cancela as chamadas protegidas.
+   *
+   * @returns Emite a confirmação da renovação ou conclui sem emitir se a sessão terminar.
+   *   As falhas da renovação são repassadas aos assinantes que continuam ativos.
    */
   refresh(): Observable<void> {
     if (this.refreshInFlight$) {
@@ -110,11 +117,13 @@ export class AuthRepository {
   }
 
   /**
-   * Solicita a revogação pelo fluxo protegido, que pode renovar o acesso e repetir a chamada.
-   * Após o tratamento do interceptor, qualquer HTTP 401 equivale à saída local bem-sucedida.
+   * Pede à API que encerre a sessão e atualiza o acesso local quando a saída é confirmada.
    *
-   * @returns Confirmação da saída após sucesso ou HTTP 401. O cancelamento conclui sem emitir.
-   *   Os demais erros são propagados sem encerrar a sessão local.
+   * Se a API ainda responder com HTTP 401 após o tratamento do interceptor, considera que
+   * o usuário já perdeu o acesso e conclui a saída local.
+   *
+   * @returns Emite a confirmação de saída no sucesso ou no HTTP 401. Se a chamada for cancelada,
+   *   conclui sem emitir. As demais falhas são repassadas sem encerrar a sessão local.
    */
   revoke(): Observable<void> {
     return this.authService.revoke()

@@ -1,9 +1,10 @@
 /**
- * Representa o corpo enviado ao endpoint de login, conforme o contrato da API.
+ * Define os campos que o `AuthService` envia à API para autenticar uma conta.
  */
 export interface LoginRequestDTO {
-  /** Endereço de e-mail que identifica a conta na API. */
+  /** E-mail que identifica a conta na tentativa de login. */
   email: string;
-  /** Senha enviada para validação pelo servidor. */
+
+  /** Senha que a API deve conferir para autorizar o acesso. */
   password: string;
 }

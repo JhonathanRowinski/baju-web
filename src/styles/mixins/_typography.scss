@@ -1,4 +1,4 @@
-/// Aplica a tipografia com valores padrão do Design System.
+/// Define o tamanho, o peso, a cor, a altura de linha e a família da fonte.
 ///
 /// @param {Number | String} $size - Tamanho do texto.
 /// @param {Number | String} $weight - Peso tipográfico.
@@ -36,7 +36,7 @@
   @include text(var(--font-size-md-plus), $color: var(--color-text-secondary));
 }
 
-/// Aplica a tipografia compacta de apoio.
+/// Formata textos curtos de apoio, como as mensagens de validação dos campos.
 ///
 /// @param {Color | String} $color - Cor do texto. Por padrão, usa a cor secundária do tema.
 @mixin caption($color: var(--color-text-secondary)) {

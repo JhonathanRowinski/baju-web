@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+
 import { ButtonComponent, type ButtonVariant } from './button.component';
 
 @Component({
@@ -39,6 +40,7 @@ describe('ButtonComponent', () => {
     fixture.detectChanges();
 
     const button = host.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
     expect(button.classList.contains('ds-button')).toBe(true);
     expect(button.classList.contains('ds-button--compact')).toBe(true);
     expect(button.querySelector('span')?.getAttribute('aria-hidden')).toBe('true');
@@ -47,6 +49,7 @@ describe('ButtonComponent', () => {
     for (const variant of variants) {
       fixture.componentInstance.variant.set(variant);
       fixture.detectChanges();
+
       expect(variants.filter((name) => button.classList.contains(`ds-button--${name}`))).toEqual([
         variant,
       ]);
@@ -62,17 +65,21 @@ describe('ButtonComponent', () => {
     expect(action.type).toBe('button');
     expect(action.classList.contains('ds-button--primary')).toBe(true);
     expect(reset.type).toBe('reset');
+
     const onReset = vi.fn();
     host.querySelector('form')?.addEventListener('reset', onReset);
     action.click();
     reset.click();
+
     expect(onReset).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.submitCount).toBe(0);
 
     submit.click();
     expect(fixture.componentInstance.submitCount).toBe(1);
+
     fixture.componentInstance.disabled.set(true);
     fixture.detectChanges();
+
     expect(submit.disabled).toBe(true);
     expect(submit.getAttribute('aria-busy')).toBeNull();
     submit.click();
@@ -80,6 +87,7 @@ describe('ButtonComponent', () => {
     fixture.componentInstance.disabled.set(false);
     fixture.componentInstance.loading.set(true);
     fixture.detectChanges();
+
     expect(submit.disabled).toBe(true);
     expect(submit.getAttribute('aria-busy')).toBe('true');
     submit.click();
@@ -89,6 +97,7 @@ describe('ButtonComponent', () => {
 
     fixture.componentInstance.loading.set(false);
     fixture.detectChanges();
+
     expect(submit.getAttribute('aria-busy')).toBeNull();
     submit.click();
     expect(fixture.componentInstance.submitCount).toBe(2);

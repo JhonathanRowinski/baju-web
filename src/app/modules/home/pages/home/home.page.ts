@@ -5,7 +5,7 @@ import { catchError, EMPTY, exhaustMap, finalize, Subject } from 'rxjs';
 import { AuthRepository } from '../../../../data/auth/auth.repository';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 
-/** Oferece a saída da área autenticada e mantém a ação disponível em caso de falha. */
+/** Exibe a página inicial da área autenticada e permite que o usuário encerre a sessão. */
 @Component({
   selector: 'home-page-component',
   imports: [ButtonComponent],
@@ -13,19 +13,19 @@ import { ButtonComponent } from '../../../../shared/components/button/button.com
   styleUrl: './home.page.scss',
 })
 export class HomePageComponent {
-  /** Coordena a revogação e o encerramento da sessão local. */
+  /** Serviço que solicita o encerramento da sessão à API e atualiza o acesso local. */
   private readonly authRepository = inject(AuthRepository);
 
-  /** Reúne os pedidos de saída para impedir revogações simultâneas. */
+  /** Recebe um evento a cada clique no botão de sair. */
   private readonly revokeRequest = new Subject<void>();
 
-  /** Bloqueia o botão até a conclusão da revogação e de uma eventual renovação. */
+  /** Indica se a solicitação de saída está em andamento. */
   readonly isRevoking = signal(false);
 
-  /** Informa que o encerramento não foi confirmado pela API. */
+  /** Mensagem exibida quando a tentativa de sair falha ou `null` se não houver erro. */
   readonly revokeError = signal<string | null>(null);
 
-  /** Ignora cliques concorrentes sem encerrar o fluxo de eventos após uma falha. */
+  /** Processa um pedido de saída por vez. Se a solicitação falhar, permite tentar novamente. */
   constructor() {
     this.revokeRequest
       .pipe(
@@ -47,7 +47,7 @@ export class HomePageComponent {
       .subscribe();
   }
 
-  /** Solicita a revogação sem antecipar o encerramento da sessão local. */
+  /** Envia o pedido de saída quando o usuário clica no botão de sair. */
   onRevokeRequested(): void {
     this.revokeRequest.next();
   }

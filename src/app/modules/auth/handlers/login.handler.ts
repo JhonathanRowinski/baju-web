@@ -2,25 +2,30 @@ import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, EMPTY, finalize, tap, type Observable } from 'rxjs';
 
+import { getApiErrorMessage } from '../../../core/models/error-response.model';
 import { AuthSession } from '../../../core/services/auth-session';
 import { AuthRepository } from '../../../data/auth/auth.repository';
 import type { LoginCredentialsModel } from '../models/login-credentials.model';
 
-/** Confirma a sessão em memória e conduz o usuário para a área autenticada. */
+/**
+ * Autentica o usuário e abre a página inicial quando a API confirma o login.
+ *
+ * O login manual e o login após o cadastro compartilham a autenticação, mas exibem erros diferentes.
+ */
 @Injectable()
 export class LoginHandler {
-  /** Bloqueia envios simultâneos do formulário de login. */
+  /** Indica se o usuário está aguardando a resposta do login manual. */
   readonly isSubmittingLogin = signal(false);
 
-  /** Orienta a entrada manual após uma tentativa de autenticação malsucedida. */
+  /** Mensagem de erro exibida no formulário de login ou `null` quando não há erro. */
   readonly loginErrorMessage = signal<string | null>(null);
 
   /**
-   * Associa o fluxo de login ao estado consultado pelos guards.
+   * Recebe os serviços usados para autenticar o usuário e abrir a página inicial.
    *
-   * @param authRepository Coordena o pré-CSRF e o envio das credenciais.
-   * @param authSession Disponibiliza a confirmação de acesso aos guards.
-   * @param router Abre a página inicial após a confirmação da sessão.
+   * @param authRepository Prepara a proteção CSRF e envia o e-mail e a senha à API.
+   * @param authSession Guarda a confirmação de acesso consultada pelos guards.
+   * @param router Abre a página inicial após o login.
    */
   constructor(
     private readonly authRepository: AuthRepository,
@@ -29,10 +34,13 @@ export class LoginHandler {
   ) {}
 
   /**
-   * Controla a tentativa manual de entrada e libera o formulário ao terminar.
+   * Processa o envio do formulário de login e atualiza o estado do botão de entrada.
    *
-   * @param credentials E-mail e senha validados no formulário de login.
-   * @returns Confirmação do acesso ou conclusão sem emissão após exibir a falha.
+   * Se o login falhar, mostra a mensagem e o detalhe enviados pela API, quando disponíveis.
+   * Usa uma mensagem local se a resposta não contiver uma mensagem pública válida.
+   *
+   * @param credentials E-mail e senha informados no formulário de login.
+   * @returns Emite a confirmação do login ou, em caso de erro, mostra a falha e conclui sem emitir.
    */
   login(credentials: LoginCredentialsModel): Observable<void> {
     this.isSubmittingLogin.set(true);
@@ -40,8 +48,11 @@ export class LoginHandler {
 
     return this.authenticate(credentials)
       .pipe(
-        catchError(() => {
-          this.loginErrorMessage.set('Não foi possível entrar. Tente novamente.');
+        catchError((error: unknown) => {
+          this.loginErrorMessage.set(
+            getApiErrorMessage(error, { includeDetail: true }) ??
+              'Não foi possível entrar. Tente novamente.',
+          );
           return EMPTY;
         }),
         finalize(() => this.isSubmittingLogin.set(false)),
@@ -49,10 +60,13 @@ export class LoginHandler {
   }
 
   /**
-   * Registra a sessão somente após a conclusão bem-sucedida das duas etapas do login.
+   * Autentica o usuário, registra a sessão e inicia a navegação para a página inicial.
    *
-   * @param credentials Credenciais validadas pelo formulário.
-   * @returns Confirmação do acesso ou a falha propagada pelo repository.
+   * O login manual mostra a falha no formulário. Após o cadastro, o `RegisterHandler` usa um toast
+   * para explicar que a conta foi criada e que o usuário precisa entrar manualmente.
+   *
+   * @param credentials E-mail e senha do login ou da conta recém-criada.
+   * @returns Emite a confirmação do login ou repassa o erro a quem solicitou a autenticação.
    */
   authenticate(credentials: LoginCredentialsModel): Observable<void> {
     return this.authRepository.login(credentials)

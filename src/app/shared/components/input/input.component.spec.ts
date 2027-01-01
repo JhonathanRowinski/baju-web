@@ -49,6 +49,7 @@ function leave(field: HTMLElement, relatedTarget: HTMLElement | null = null): vo
 describe('InputComponent', () => {
   let fixture: ComponentFixture<InputComponent>;
   let root: HTMLElement;
+
   const field = () => root.querySelector('input')!;
 
   beforeEach(async () => {
@@ -64,6 +65,7 @@ describe('InputComponent', () => {
     expect(field().type).toBe('text');
     expect(field().id).toBeTruthy();
     expect(field().id).not.toBe(second.nativeElement.querySelector('input').id);
+
     const label = root.querySelector('label')!;
     expect(label.htmlFor).toBe(field().id);
     expect(label.textContent?.trim()).toBe('Campo');
@@ -114,6 +116,7 @@ describe('InputComponent', () => {
 
     fixture.componentRef.setInput('error', 'Informe um e-mail válido.');
     await fixture.whenStable();
+
     const error = root.querySelector('.input-error')!;
     expect(error.textContent?.trim()).toBe('Informe um e-mail válido.');
     expect(error.getAttribute('aria-live')).toBe('polite');
@@ -132,6 +135,7 @@ describe('InputComponent with Reactive Forms', () => {
   let fixture: ComponentFixture<FormsHostComponent>;
   let host: FormsHostComponent;
   let root: HTMLElement;
+
   const passwordField = () => root.querySelector<HTMLInputElement>('#password')!;
   const standardField = () => root.querySelector<HTMLInputElement>('#standard')!;
   const toggle = () => root.querySelector<HTMLButtonElement>('.password-toggle')!;
@@ -148,9 +152,11 @@ describe('InputComponent with Reactive Forms', () => {
     async (icon) => {
       host.passwordIcon.set(icon);
       await fixture.whenStable();
+
       const control = host.form.controls.password;
       const valueChanged = vi.fn();
       control.valueChanges.subscribe(valueChanged);
+
       expect(passwordField().type).toBe('password');
       expect(passwordField().classList.contains('has-icon')).toBe(!!icon);
       expect(toggle().type).toBe('button');
@@ -160,6 +166,7 @@ describe('InputComponent with Reactive Forms', () => {
 
       toggle().click();
       await fixture.whenStable();
+
       expect(passwordField().type).toBe('text');
       expect(toggle().getAttribute('aria-label')).toBe('Ocultar senha');
       expect(toggle().textContent?.trim()).toBe('visibility_off');
@@ -168,6 +175,7 @@ describe('InputComponent with Reactive Forms', () => {
 
       toggle().click();
       await fixture.whenStable();
+
       expect(passwordField().type).toBe('password');
       expect(valueChanged).not.toHaveBeenCalled();
       expect(control.pristine).toBe(true);
@@ -186,13 +194,16 @@ describe('InputComponent with Reactive Forms', () => {
     expect(control.value).toBe('edited-value');
     expect(control.dirty).toBe(true);
     expect(valueChanged).toHaveBeenCalledExactlyOnceWith('edited-value');
+
     leave(password, toggle());
     expect(control.untouched).toBe(true);
+
     leave(toggle(), standardField());
     expect(control.touched).toBe(true);
 
     control.setValue('new-model-value', { emitEvent: false });
     await fixture.whenStable();
+
     expect(password.value).toBe('new-model-value');
     expect(valueChanged).toHaveBeenCalledTimes(1);
   });
@@ -209,6 +220,7 @@ describe('InputComponent with Reactive Forms', () => {
     expect(control.value).toBe('direct-value');
     expect(control.pristine).toBe(true);
     expect(valueChanged).not.toHaveBeenCalled();
+
     leave(field, toggle());
     expect(control.value).toBe('draft');
     expect(control.touched && control.dirty).toBe(true);
@@ -216,15 +228,18 @@ describe('InputComponent with Reactive Forms', () => {
 
     control.setValue('model update', { emitEvent: false });
     await fixture.whenStable();
+
     expect(field.value).toBe('model update');
     expect(valueChanged).toHaveBeenCalledTimes(1);
   });
 
   it('mirrors disable, enable and reset to the native controls', async () => {
     const control = host.form.controls.password;
+
     control.disable();
     await fixture.whenStable();
     expect(passwordField().disabled && toggle().disabled).toBe(true);
+
     toggle().click();
     expect(passwordField().type).toBe('password');
     expect(passwordField().value).toBe('initial-value');
@@ -232,6 +247,7 @@ describe('InputComponent with Reactive Forms', () => {
     control.enable();
     await fixture.whenStable();
     expect(passwordField().disabled || toggle().disabled).toBe(false);
+
     toggle().click();
     edit(passwordField(), 'new-secret');
     await fixture.whenStable();
@@ -239,6 +255,7 @@ describe('InputComponent with Reactive Forms', () => {
 
     host.form.reset();
     await fixture.whenStable();
+
     expect(passwordField().value).toBe('initial-value');
     expect(passwordField().type).toBe('password');
     expect(control.pristine && control.untouched).toBe(true);
@@ -247,6 +264,7 @@ describe('InputComponent with Reactive Forms', () => {
   it('sets readonly on the native input without disabling the form control', async () => {
     host.readOnly.set(true);
     await fixture.whenStable();
+
     expect(standardField().readOnly).toBe(true);
     expect(standardField().disabled).toBe(false);
     expect(host.standaloneControl.enabled).toBe(true);

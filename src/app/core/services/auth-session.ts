@@ -4,40 +4,42 @@ import { Subject } from 'rxjs';
 import type { AuthSessionModel } from '../models/auth-session.model';
 
 /**
- * Mantém em memória a última confirmação de acesso e sinaliza mudanças de sessão.
- * A renovação dos cookies mantém a mesma identidade e não autentica o usuário por si só.
+ * Guarda em memória o estado de autenticação que as páginas e os guards consultam.
+ *
+ * Avisa o interceptor quando a sessão termina e registra cada renovação de credenciais.
+ * A renovação sozinha não confirma que a consulta inicial da sessão teve sucesso.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
-  /** Estado gravável restrito às transições de autenticação. */
+  /** Estado de autenticação atual. Começa em `unverified` até que haja uma resposta conclusiva. */
   private readonly session = signal<AuthSessionModel>('unverified');
 
-  /** Notifica o encerramento apenas aos consumidores da sessão em curso. */
+  /** Emite um aviso quando `clearSession()` encerra o acesso local. */
   private readonly sessionEnded = new Subject<void>();
 
-  /** Cada renovação confirmada recebe uma identidade única, sem armazenar credenciais. */
+  /** Identificador da última renovação. Muda a cada sucesso e não contém dados dos tokens. */
   private readonly renewed = signal<symbol>(Symbol());
 
-  /** Estado consultado pelos guards e pela apresentação durante a inicialização. */
+  /** Estado de autenticação disponível para leitura pelas páginas e pelos guards. */
   readonly currentSession = this.session.asReadonly();
 
-  /** Interrompe operações vinculadas à sessão anterior no encerramento. */
+  /** Evento que o interceptor recebe ao fim da sessão para cancelar chamadas pendentes. */
   readonly sessionEnded$ = this.sessionEnded.asObservable();
 
-  /** Permite que requisições já enviadas reconheçam uma renovação concluída enquanto aguardavam. */
+  /** Identificador que permite saber se outra chamada já renovou o acesso após o envio da requisição. */
   readonly sessionRenewed = this.renewed.asReadonly();
 
-  /** Confirma o acesso após o login ou a consulta inicial bem-sucedida. */
+  /** Marca o usuário como autenticado após a confirmação do login ou da sessão pela API. */
   setSession(): void {
     this.session.set('authenticated');
   }
 
-  /** Sinaliza a rotação confirmada pela API sem alterar o estado de autenticação. */
+  /** Atualiza o identificador que sinaliza a renovação das credenciais ao interceptor. */
   renewSession(): void {
     this.renewed.set(Symbol());
   }
 
-  /** Encerra o acesso local antes de cancelar as operações protegidas pendentes. */
+  /** Marca o usuário como não autenticado e avisa as chamadas pendentes que a sessão terminou. */
   clearSession(): void {
     this.session.set('unauthenticated');
     this.sessionEnded.next();

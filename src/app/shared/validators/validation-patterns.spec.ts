@@ -73,7 +73,9 @@ describe('emailValidator', () => {
       Validators.required,
       emailValidator,
     ]);
+
     control.setValue(value);
+
     expect(emailValidator(control)).toBeNull();
     expect(control.errors).toEqual({ required: true });
   });

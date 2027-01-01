@@ -1,12 +1,12 @@
 import { booleanAttribute, Component, input } from '@angular/core';
 
-/** Identifica as variantes cromáticas de botão do Design System. */
+/** Estilos de botão disponíveis no Design System. */
 export type ButtonVariant = 'primary' | 'secondary' | 'info' | 'outline';
 
 /**
- * Aplica a aparência e os estados do Design System ao próprio botão nativo.
+ * Aplica os estilos do Baju a um botão HTML e o desabilita durante o carregamento.
  *
- * Preserva atributos de acessibilidade, foco, eventos e integração com formulários no host.
+ * O componente que usa o botão fornece o texto, os ícones e a ação do clique.
  */
 @Component({
   selector: 'button[app-button]',
@@ -22,21 +22,21 @@ export type ButtonVariant = 'primary' | 'secondary' | 'info' | 'outline';
   },
 })
 export class ButtonComponent {
-  /** Seleciona a variante cromática. */
+  /** Estilo visual do botão. O padrão é `primary`. */
   public readonly variant = input<ButtonVariant>('primary');
 
-  /** Define a ação nativa do botão dentro de um formulário. */
+  /** Ação no formulário. `submit` envia, `reset` redefine e `button` não faz nenhum dos dois. */
   public readonly type = input<'button' | 'submit' | 'reset'>('button');
 
-  /** Aplica as dimensões compactas do Design System. */
+  /** Indica se o botão usa a versão menor, com menos espaço interno. */
   public readonly compact = input(false, { transform: booleanAttribute });
 
-  /** Bloqueia a interação por meio do atributo nativo `disabled`. */
+  /** Indica se o botão deve ficar desabilitado mesmo sem uma operação em andamento. */
   public readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Sinaliza uma operação em curso e bloqueia ativações repetidas. */
+  /** Indica se uma operação está em andamento. Enquanto for `true`, o botão fica desabilitado. */
   public readonly loading = input(false, { transform: booleanAttribute });
 
-  /** Preserva a apresentação das opções indisponíveis com `variant="outline"` e `disabled`. */
+  /** Indica se um botão `outline` desabilitado deve manter a aparência de uma opção disponível. */
   public readonly preview = input(false, { transform: booleanAttribute });
 }

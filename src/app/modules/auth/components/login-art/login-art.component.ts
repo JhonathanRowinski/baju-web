@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 
 /**
- * Renderiza a atmosfera do login e a entrada da marca em telas largas.
+ * Exibe a ilustração animada ao lado do formulário de login ou cadastro.
  *
- * A arte é decorativa. A composição usa SVG e a animação respeita a preferência por
- * movimento reduzido.
+ * Em telas menores, apenas o fundo da ilustração aparece atrás do formulário.
+ * A animação respeita a preferência do usuário por movimento reduzido.
  */
 @Component({
   selector: 'login-art-component',

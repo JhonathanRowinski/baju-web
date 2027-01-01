@@ -2,33 +2,33 @@ import { DOCUMENT } from '@angular/common';
 import { Inject, Injectable } from '@angular/core';
 
 /**
- * Representa os temas disponibilizados pelo Design System.
+ * Temas que o usuário pode escolher para a aplicação.
  */
 type Theme = 'light' | 'dark';
 
 /**
- * Gerencia a preferência de tema da aplicação.
+ * Aplica o tema claro ou escuro à página e guarda a escolha no navegador.
  *
- * Responsável por aplicar o tema ao elemento raiz do documento e
- * persistir a preferência do usuário no localStorage, permitindo que
- * páginas e componentes herdem os tokens semânticos do tema ativo.
+ * O atributo `data-theme` no elemento raiz determina quais cores do Design System ficam ativas.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ThemeService {
+  /** Chave do `localStorage` que guarda o último tema escolhido. */
   private readonly storageKey = 'theme';
 
   /**
-   * @param document - Documento utilizado para aplicar o tema global da aplicação.
+   * Recebe o documento no qual o tema será aplicado.
+   *
+   * @param document - Documento HTML da aplicação.
    */
   constructor(@Inject(DOCUMENT) private readonly document: Document) {}
 
   /**
-   * Inicializa o tema da aplicação conforme a preferência armazenada.
+   * Restaura o tema salvo ao abrir a aplicação.
    *
-   * Utiliza o tema claro quando não existe uma preferência válida.
-   * Deve ser executado durante a inicialização da aplicação.
+   * Usa o tema claro se a preferência estiver ausente ou tiver um valor desconhecido.
    */
   initialize(): void {
     const saved = localStorage.getItem(this.storageKey);
@@ -37,8 +37,7 @@ export class ThemeService {
   }
 
   /**
-   * Alterna entre os temas claro e escuro com base no tema ativo
-   * e persiste a nova preferência do usuário.
+   * Troca o tema claro pelo escuro ou vice-versa e salva a nova escolha no navegador.
    */
   toggle(): void {
     const current = this.document.documentElement.getAttribute('data-theme');
@@ -47,12 +46,9 @@ export class ThemeService {
   }
 
   /**
-   * Aplica o tema ao elemento raiz do documento e armazena a preferência.
+   * Atualiza o atributo `data-theme` da página e salva o tema para a próxima visita.
    *
-   * A alteração do atributo data-theme permite que os componentes
-   * herdem automaticamente os tokens semânticos correspondentes.
-   *
-   * @param theme - Tema que deverá ser aplicado à aplicação.
+   * @param theme - Tema que deve ficar ativo em toda a aplicação.
    */
   private setTheme(theme: Theme): void {
     this.document.documentElement.setAttribute('data-theme', theme);

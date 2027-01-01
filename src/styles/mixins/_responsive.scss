@@ -1,6 +1,11 @@
 @use 'sass:map';
 @use '../tokens/tokens';
 
+/// Busca a largura associada a um breakpoint do Design System.
+///
+/// @param {String} $name - Nome do breakpoint definido em `$breakpoints`.
+/// @return {Number} Largura usada nas consultas de mídia.
+/// @throw Se o nome não existir no mapa de breakpoints.
 @function -width($name) {
   @if not map.has-key(tokens.$breakpoints, $name) {
     @error 'Unknown breakpoint: #{$name}.';
@@ -48,7 +53,7 @@
   }
 }
 
-/// Aplica o conteúdo quando o ponteiro principal permite passar sobre um elemento.
+/// Aplica os estilos quando o dispositivo permite passar o cursor sobre um elemento sem clicar.
 @mixin hover-capable {
   @media (hover: hover) {
     @content;

@@ -1,9 +1,15 @@
-/** Reúne os dados do cadastro público sem incluir a confirmação de senha. */
+/**
+ * Dados que o formulário entrega ao `RegisterHandler` para criar a conta.
+ *
+ * A confirmação da senha serve apenas para a comparação no formulário.
+ */
 export interface RegisterCredentialsModel {
-  /** Nome informado para a nova conta. */
+  /** Nome com acentos normalizados e sem espaços nas extremidades. */
   name: string;
-  /** E-mail informado para identificar a nova conta. */
+
+  /** E-mail da nova conta, sem espaços nas extremidades. */
   email: string;
-  /** Senha escolhida para a nova conta. */
+
+  /** Senha escolhida pelo usuário e reutilizada no login automático. */
   password: string;
 }

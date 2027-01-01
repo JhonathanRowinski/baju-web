@@ -1,9 +1,10 @@
 /**
- * Representa as credenciais que o formulário entrega ao handler para iniciar o login.
+ * Dados que o `LoginHandler` usa para entrar na conta pelo formulário ou após o cadastro.
  */
 export interface LoginCredentialsModel {
-  /** E-mail informado no formulário de entrada. */
+  /** E-mail da conta, sem espaços nas extremidades. */
   email: string;
-  /** Senha fornecida para a tentativa atual de autenticação. */
+
+  /** Senha da conta, preservada como o usuário a digitou. */
   password: string;
 }

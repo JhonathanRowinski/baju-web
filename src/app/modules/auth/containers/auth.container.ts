@@ -6,7 +6,11 @@ import { LoginArtComponent } from '../components/login-art/login-art.component';
 import { LoginHandler } from '../handlers/login.handler';
 import { RegisterHandler } from '../handlers/register.handler';
 
-/** Compartilha a identidade visual e os handlers entre as rotas de login e cadastro. */
+/**
+ * Exibe a estrutura comum às telas de login e cadastro.
+ *
+ * A rota ativa determina qual formulário aparece, o título da tela e o destino do link de troca.
+ */
 @Component({
   selector: 'auth-container-component',
   standalone: true,
@@ -16,10 +20,13 @@ import { RegisterHandler } from '../handlers/register.handler';
   styleUrl: './auth.container.scss',
 })
 export class AuthContainerComponent {
+  /** Handler que informa se o login está em andamento para bloquear a troca de formulário. */
   protected readonly loginHandler = inject(LoginHandler);
+
+  /** Handler que informa se o cadastro está em andamento para bloquear a troca de formulário. */
   protected readonly registerHandler = inject(RegisterHandler);
 
-  /** Deriva o título e a navegação da rota ativa, inclusive ao voltar pelo navegador. */
+  /** Indica se a rota ativa é `/cadastro`. Nesse caso, o link "Entrar" leva ao login. */
   protected readonly isRegistering = isActive('/cadastro', inject(Router), {
     paths: 'exact',
     queryParams: 'ignored',

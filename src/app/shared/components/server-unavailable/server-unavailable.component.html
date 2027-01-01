@@ -1,0 +1,38 @@
+<main>
+  <svg class="lamp" viewBox="195 134 250 250" aria-hidden="true" stroke-linejoin="round">
+    <g class="shade" [class.raised]="loading()">
+      <path d="M284 164 H356 L392 224 H248 Z" fill="var(--color-brand-graphite)" stroke-width="2" />
+    </g>
+    <!-- Os símbolos oficiais usam contornos diferentes para a mesma haste em cada tema. -->
+    <g fill="var(--color-neutral-100)">
+      <path
+        class="light-stand"
+        d="M232.125 276.142 A8.5 8.5 0 0 1 243.875 263.858 L282.668 300.967 L335.005 225.170
+          A8.5 8.5 0 0 1 348.995 234.830 L290.995 318.830 A8.5 8.5 0 0 1 289.5 320.481
+          V344.5 H305 A1.5 1.5 0 0 1 306.5 346 V350 A1.5 1.5 0 0 1 305 351.5
+          H263 A1.5 1.5 0 0 1 261.5 350 V346 A1.5 1.5 0 0 1 263 344.5 H278.5
+          V320.481 A8.5 8.5 0 0 1 278.125 320.142 Z"
+        stroke="var(--color-brand-graphite)"
+        stroke-width="5.5"
+        paint-order="stroke fill"
+      />
+      <g class="dark-stand">
+        <g fill="none" stroke="var(--color-neutral-100)">
+          <path d="M238 270 L284 314 L342 230" stroke-width="17" stroke-linecap="round" />
+          <path d="M284 314 V346" stroke-width="11" />
+        </g>
+        <rect x="261.5" y="344.5" width="45" height="7" rx="1.5" />
+      </g>
+    </g>
+  </svg>
+  <h1>Serviço temporariamente indisponível</h1>
+  <p>Não foi possível estabelecer conexão com o servidor. Tente novamente mais tarde.</p>
+  <button app-button variant="outline" [loading]="loading()" (click)="retry.emit()">
+    <span class="ds-icon" aria-hidden="true" [class.spinning]="loading()">
+      {{ loading() ? 'progress_activity' : 'refresh' }}
+    </span>
+    <span aria-live="polite">
+      {{ loading() ? 'Carregando…' : 'Tentar novamente' }}
+    </span>
+  </button>
+</main>
